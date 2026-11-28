@@ -29,10 +29,6 @@
     {"id": "office-desk", "cat": "tables", "icon": "desk", "tone": 3,
      "title": "Офисный стол", "desc": "Рабочие столы для дома и офиса."},
 
-    {"id": "door", "cat": "doors", "icon": "door", "tone": 0,
-     "title": "Межкомнатная дверь", "desc": "С откосами и доборами."},
-    {"id": "door-custom", "cat": "doors", "icon": "door-arch", "tone": 1, "tag": "Под проект",
-     "title": "Уникальная дверь", "desc": "Нестандартные решения под ваш проект."},
 
     {"id": "parquet", "cat": "floors", "icon": "parquet", "tone": 2,
      "title": "Паркет", "desc": "Чистовое напольное покрытие из дерева."},

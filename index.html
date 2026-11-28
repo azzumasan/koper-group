@@ -9,7 +9,7 @@
 <meta property="og:title" content="KÖPIR GROUP — мост между Казахстаном и Китаем">
 <meta property="og:description" content="Комплектация ремонта под ключ напрямую с китайских заводов. Без посредников, средний и премиум сегмент.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://azzumasan.github.io/koper-group/img/brand-cover.jpg">
+<meta property="og:image" content="img/brand-cover.jpg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -202,6 +202,12 @@
 
     <div class="chips" id="chips" role="tablist" aria-label="Категории"></div>
     <div class="grid" id="grid" aria-live="polite"></div>
+    <div class="doors-pane" id="doorsPane" hidden>
+      <p class="pane-lead">Двери разбиты по стилям: листайте всё подряд или выберите один стиль. Сохраните понравившиеся модели, и мы пришлём цены, размеры и сроки.</p>
+      <div class="chips chips-sub" id="doorChips" role="tablist" aria-label="Стили дверей"></div>
+      <div id="doorGrid" aria-live="polite"></div>
+      <p class="note">Цена зависит от модели, размера и объёма заказа: рассчитаем по запросу. Образцы покажем до заказа.</p>
+    </div>
     <p class="note">Не нашли нужное? Напишите в заявке, что ищете: подберём на заводах.</p>
   </div>
 </section>
@@ -480,6 +486,18 @@
   </div>
   <div class="drawer-body" id="drawerBody"></div>
 </aside>
+
+<!-- просмотр фото двери -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Фото двери" hidden>
+  <button class="lb-x" id="lbClose" type="button" aria-label="Закрыть">×</button>
+  <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="Предыдущая">‹</button>
+  <figure class="lb-fig"><img id="lbImg" alt=""><figcaption><b id="lbCode"></b><span id="lbStyle"></span></figcaption></figure>
+  <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="Следующая">›</button>
+  <div class="lb-act">
+    <button class="btn btn-sm btn-primary" id="lbFav" type="button" aria-pressed="false">Сохранить</button>
+    <a class="btn btn-sm btn-line-light" id="lbAsk" href="#lead">Запросить цену</a>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

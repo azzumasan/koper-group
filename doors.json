@@ -1,0 +1,766 @@
+{
+ "styles": [
+  {
+   "id": "classic",
+   "title": "Классика и резьба",
+   "count": 15
+  },
+  {
+   "id": "double",
+   "title": "Двустворчатые и входные",
+   "count": 9
+  },
+  {
+   "id": "arch",
+   "title": "Арочные",
+   "count": 9
+  },
+  {
+   "id": "modern",
+   "title": "Современные",
+   "count": 7
+  },
+  {
+   "id": "morandi",
+   "title": "Цветные «Моранди»",
+   "count": 14
+  },
+  {
+   "id": "glass",
+   "title": "Стеклянные",
+   "count": 4
+  },
+  {
+   "id": "sliding",
+   "title": "Раздвижные и скрытые",
+   "count": 10
+  },
+  {
+   "id": "custom",
+   "title": "Мебель под заказ",
+   "count": 4
+  }
+ ],
+ "items": [
+  {
+   "id": "kop-d-001",
+   "code": "KOP-D-001",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-001",
+   "image": "img/doors/kop-d-001.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 569
+  },
+  {
+   "id": "kop-d-002",
+   "code": "KOP-D-002",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-002",
+   "image": "img/doors/kop-d-002.jpg",
+   "fit": "cover",
+   "w": 562,
+   "h": 677
+  },
+  {
+   "id": "kop-d-003",
+   "code": "KOP-D-003",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-003",
+   "image": "img/doors/kop-d-003.jpg",
+   "fit": "cover",
+   "w": 602,
+   "h": 685
+  },
+  {
+   "id": "kop-d-004",
+   "code": "KOP-D-004",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-004",
+   "image": "img/doors/kop-d-004.jpg",
+   "fit": "cover",
+   "w": 590,
+   "h": 755
+  },
+  {
+   "id": "kop-d-005",
+   "code": "KOP-D-005",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-005",
+   "image": "img/doors/kop-d-005.jpg",
+   "fit": "cover",
+   "w": 590,
+   "h": 755
+  },
+  {
+   "id": "kop-d-006",
+   "code": "KOP-D-006",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-006",
+   "image": "img/doors/kop-d-006.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 749
+  },
+  {
+   "id": "kop-d-007",
+   "code": "KOP-D-007",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-007",
+   "image": "img/doors/kop-d-007.jpg",
+   "fit": "contain",
+   "w": 224,
+   "h": 465
+  },
+  {
+   "id": "kop-d-008",
+   "code": "KOP-D-008",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-008",
+   "image": "img/doors/kop-d-008.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 755
+  },
+  {
+   "id": "kop-d-009",
+   "code": "KOP-D-009",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-009",
+   "image": "img/doors/kop-d-009.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 751
+  },
+  {
+   "id": "kop-d-010",
+   "code": "KOP-D-010",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-010",
+   "image": "img/doors/kop-d-010.jpg",
+   "fit": "cover",
+   "w": 590,
+   "h": 755
+  },
+  {
+   "id": "kop-d-011",
+   "code": "KOP-D-011",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-011",
+   "image": "img/doors/kop-d-011.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 703
+  },
+  {
+   "id": "kop-d-012",
+   "code": "KOP-D-012",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-012",
+   "image": "img/doors/kop-d-012.jpg",
+   "fit": "cover",
+   "w": 590,
+   "h": 753
+  },
+  {
+   "id": "kop-d-013",
+   "code": "KOP-D-013",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-013",
+   "image": "img/doors/kop-d-013.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 755
+  },
+  {
+   "id": "kop-d-014",
+   "code": "KOP-D-014",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-014",
+   "image": "img/doors/kop-d-014.jpg",
+   "fit": "cover",
+   "w": 544,
+   "h": 701
+  },
+  {
+   "id": "kop-d-015",
+   "code": "KOP-D-015",
+   "style": "classic",
+   "title": "Классика и резьба · KOP-D-015",
+   "image": "img/doors/kop-d-015.jpg",
+   "fit": "cover",
+   "w": 606,
+   "h": 691
+  },
+  {
+   "id": "kop-d-016",
+   "code": "KOP-D-016",
+   "style": "double",
+   "title": "Двустворчатые и входные · KOP-D-016",
+   "image": "img/doors/kop-d-016.jpg",
+   "fit": "cover",
+   "w": 596,
+   "h": 766
+  },
+  {
+   "id": "kop-d-017",
+   "code": "KOP-D-017",
+   "style": "double",
+   "title": "Двустворчатые и входные · KOP-D-017",
+   "image": "img/doors/kop-d-017.jpg",
+   "fit": "cover",
+   "w": 590,
+   "h": 748
+  },
+  {
+   "id": "kop-d-018",
+   "code": "KOP-D-018",
+   "style": "double",
+   "title": "Двустворчатые и входные · KOP-D-018",
+   "image": "img/doors/kop-d-018.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 609
+  },
+  {
+   "id": "kop-d-019",
+   "code": "KOP-D-019",
+   "style": "double",
+   "title": "Двустворчатые и входные · KOP-D-019",
+   "image": "img/doors/kop-d-019.jpg",
+   "fit": "cover",
+   "w": 740,
+   "h": 777
+  },
+  {
+   "id": "kop-d-020",
+   "code": "KOP-D-020",
+   "style": "double",
+   "title": "Двустворчатые и входные · KOP-D-020",
+   "image": "img/doors/kop-d-020.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 666
+  },
+  {
+   "id": "kop-d-021",
+   "code": "KOP-D-021",
+   "style": "double",
+   "title": "Двустворчатые и входные · KOP-D-021",
+   "image": "img/doors/kop-d-021.jpg",
+   "fit": "cover",
+   "w": 577,
+   "h": 686
+  },
+  {
+   "id": "kop-d-022",
+   "code": "KOP-D-022",
+   "style": "double",
+   "title": "Двустворчатые и входные · KOP-D-022",
+   "image": "img/doors/kop-d-022.jpg",
+   "fit": "cover",
+   "w": 670,
+   "h": 727
+  },
+  {
+   "id": "kop-d-023",
+   "code": "KOP-D-023",
+   "style": "double",
+   "title": "Двустворчатые и входные · KOP-D-023",
+   "image": "img/doors/kop-d-023.jpg",
+   "fit": "cover",
+   "w": 328,
+   "h": 427
+  },
+  {
+   "id": "kop-d-024",
+   "code": "KOP-D-024",
+   "style": "double",
+   "title": "Двустворчатые и входные · KOP-D-024",
+   "image": "img/doors/kop-d-024.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 774
+  },
+  {
+   "id": "kop-d-025",
+   "code": "KOP-D-025",
+   "style": "arch",
+   "title": "Арочные · KOP-D-025",
+   "image": "img/doors/kop-d-025.jpg",
+   "fit": "cover",
+   "w": 602,
+   "h": 722
+  },
+  {
+   "id": "kop-d-026",
+   "code": "KOP-D-026",
+   "style": "arch",
+   "title": "Арочные · KOP-D-026",
+   "image": "img/doors/kop-d-026.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 733
+  },
+  {
+   "id": "kop-d-027",
+   "code": "KOP-D-027",
+   "style": "arch",
+   "title": "Арочные · KOP-D-027",
+   "image": "img/doors/kop-d-027.jpg",
+   "fit": "cover",
+   "w": 602,
+   "h": 766
+  },
+  {
+   "id": "kop-d-028",
+   "code": "KOP-D-028",
+   "style": "arch",
+   "title": "Арочные · KOP-D-028",
+   "image": "img/doors/kop-d-028.jpg",
+   "fit": "cover",
+   "w": 602,
+   "h": 765
+  },
+  {
+   "id": "kop-d-029",
+   "code": "KOP-D-029",
+   "style": "arch",
+   "title": "Арочные · KOP-D-029",
+   "image": "img/doors/kop-d-029.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 666
+  },
+  {
+   "id": "kop-d-030",
+   "code": "KOP-D-030",
+   "style": "arch",
+   "title": "Арочные · KOP-D-030",
+   "image": "img/doors/kop-d-030.jpg",
+   "fit": "contain",
+   "w": 190,
+   "h": 521
+  },
+  {
+   "id": "kop-d-031",
+   "code": "KOP-D-031",
+   "style": "arch",
+   "title": "Арочные · KOP-D-031",
+   "image": "img/doors/kop-d-031.jpg",
+   "fit": "contain",
+   "w": 190,
+   "h": 521
+  },
+  {
+   "id": "kop-d-032",
+   "code": "KOP-D-032",
+   "style": "arch",
+   "title": "Арочные · KOP-D-032",
+   "image": "img/doors/kop-d-032.jpg",
+   "fit": "cover",
+   "w": 578,
+   "h": 716
+  },
+  {
+   "id": "kop-d-033",
+   "code": "KOP-D-033",
+   "style": "arch",
+   "title": "Арочные · KOP-D-033",
+   "image": "img/doors/kop-d-033.jpg",
+   "fit": "contain",
+   "w": 254,
+   "h": 454
+  },
+  {
+   "id": "kop-d-034",
+   "code": "KOP-D-034",
+   "style": "modern",
+   "title": "Современные · KOP-D-034",
+   "image": "img/doors/kop-d-034.jpg",
+   "fit": "cover",
+   "w": 590,
+   "h": 764
+  },
+  {
+   "id": "kop-d-035",
+   "code": "KOP-D-035",
+   "style": "modern",
+   "title": "Современные · KOP-D-035",
+   "image": "img/doors/kop-d-035.jpg",
+   "fit": "contain",
+   "w": 224,
+   "h": 594
+  },
+  {
+   "id": "kop-d-036",
+   "code": "KOP-D-036",
+   "style": "modern",
+   "title": "Современные · KOP-D-036",
+   "image": "img/doors/kop-d-036.jpg",
+   "fit": "cover",
+   "w": 760,
+   "h": 794
+  },
+  {
+   "id": "kop-d-037",
+   "code": "KOP-D-037",
+   "style": "modern",
+   "title": "Современные · KOP-D-037",
+   "image": "img/doors/kop-d-037.jpg",
+   "fit": "contain",
+   "w": 199,
+   "h": 590
+  },
+  {
+   "id": "kop-d-038",
+   "code": "KOP-D-038",
+   "style": "modern",
+   "title": "Современные · KOP-D-038",
+   "image": "img/doors/kop-d-038.jpg",
+   "fit": "cover",
+   "w": 602,
+   "h": 719
+  },
+  {
+   "id": "kop-d-039",
+   "code": "KOP-D-039",
+   "style": "modern",
+   "title": "Современные · KOP-D-039",
+   "image": "img/doors/kop-d-039.jpg",
+   "fit": "contain",
+   "w": 288,
+   "h": 666
+  },
+  {
+   "id": "kop-d-040",
+   "code": "KOP-D-040",
+   "style": "modern",
+   "title": "Современные · KOP-D-040",
+   "image": "img/doors/kop-d-040.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 759
+  },
+  {
+   "id": "kop-d-041",
+   "code": "KOP-D-041",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-041",
+   "image": "img/doors/kop-d-041.jpg",
+   "fit": "cover",
+   "w": 766,
+   "h": 770
+  },
+  {
+   "id": "kop-d-042",
+   "code": "KOP-D-042",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-042",
+   "image": "img/doors/kop-d-042.jpg",
+   "fit": "contain",
+   "w": 190,
+   "h": 476
+  },
+  {
+   "id": "kop-d-043",
+   "code": "KOP-D-043",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-043",
+   "image": "img/doors/kop-d-043.jpg",
+   "fit": "cover",
+   "w": 602,
+   "h": 760
+  },
+  {
+   "id": "kop-d-044",
+   "code": "KOP-D-044",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-044",
+   "image": "img/doors/kop-d-044.jpg",
+   "fit": "contain",
+   "w": 190,
+   "h": 432
+  },
+  {
+   "id": "kop-d-045",
+   "code": "KOP-D-045",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-045",
+   "image": "img/doors/kop-d-045.jpg",
+   "fit": "contain",
+   "w": 248,
+   "h": 621
+  },
+  {
+   "id": "kop-d-046",
+   "code": "KOP-D-046",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-046",
+   "image": "img/doors/kop-d-046.jpg",
+   "fit": "cover",
+   "w": 528,
+   "h": 703
+  },
+  {
+   "id": "kop-d-047",
+   "code": "KOP-D-047",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-047",
+   "image": "img/doors/kop-d-047.jpg",
+   "fit": "cover",
+   "w": 590,
+   "h": 756
+  },
+  {
+   "id": "kop-d-048",
+   "code": "KOP-D-048",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-048",
+   "image": "img/doors/kop-d-048.jpg",
+   "fit": "cover",
+   "w": 528,
+   "h": 666
+  },
+  {
+   "id": "kop-d-049",
+   "code": "KOP-D-049",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-049",
+   "image": "img/doors/kop-d-049.jpg",
+   "fit": "cover",
+   "w": 602,
+   "h": 728
+  },
+  {
+   "id": "kop-d-050",
+   "code": "KOP-D-050",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-050",
+   "image": "img/doors/kop-d-050.jpg",
+   "fit": "contain",
+   "w": 214,
+   "h": 543
+  },
+  {
+   "id": "kop-d-051",
+   "code": "KOP-D-051",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-051",
+   "image": "img/doors/kop-d-051.jpg",
+   "fit": "contain",
+   "w": 220,
+   "h": 543
+  },
+  {
+   "id": "kop-d-052",
+   "code": "KOP-D-052",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-052",
+   "image": "img/doors/kop-d-052.jpg",
+   "fit": "cover",
+   "w": 602,
+   "h": 728
+  },
+  {
+   "id": "kop-d-053",
+   "code": "KOP-D-053",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-053",
+   "image": "img/doors/kop-d-053.jpg",
+   "fit": "contain",
+   "w": 196,
+   "h": 527
+  },
+  {
+   "id": "kop-d-054",
+   "code": "KOP-D-054",
+   "style": "morandi",
+   "title": "Цветные «Моранди» · KOP-D-054",
+   "image": "img/doors/kop-d-054.jpg",
+   "fit": "cover",
+   "w": 528,
+   "h": 701
+  },
+  {
+   "id": "kop-d-055",
+   "code": "KOP-D-055",
+   "style": "glass",
+   "title": "Стеклянные · KOP-D-055",
+   "image": "img/doors/kop-d-055.jpg",
+   "fit": "cover",
+   "w": 790,
+   "h": 790
+  },
+  {
+   "id": "kop-d-056",
+   "code": "KOP-D-056",
+   "style": "glass",
+   "title": "Стеклянные · KOP-D-056",
+   "image": "img/doors/kop-d-056.jpg",
+   "fit": "contain",
+   "w": 190,
+   "h": 471
+  },
+  {
+   "id": "kop-d-057",
+   "code": "KOP-D-057",
+   "style": "glass",
+   "title": "Стеклянные · KOP-D-057",
+   "image": "img/doors/kop-d-057.jpg",
+   "fit": "cover",
+   "w": 642,
+   "h": 733
+  },
+  {
+   "id": "kop-d-058",
+   "code": "KOP-D-058",
+   "style": "glass",
+   "title": "Стеклянные · KOP-D-058",
+   "image": "img/doors/kop-d-058.jpg",
+   "fit": "cover",
+   "w": 796,
+   "h": 765
+  },
+  {
+   "id": "kop-d-059",
+   "code": "KOP-D-059",
+   "style": "sliding",
+   "title": "Раздвижные и скрытые · KOP-D-059",
+   "image": "img/doors/kop-d-059.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 760
+  },
+  {
+   "id": "kop-d-060",
+   "code": "KOP-D-060",
+   "style": "sliding",
+   "title": "Раздвижные и скрытые · KOP-D-060",
+   "image": "img/doors/kop-d-060.jpg",
+   "fit": "cover",
+   "w": 758,
+   "h": 699
+  },
+  {
+   "id": "kop-d-061",
+   "code": "KOP-D-061",
+   "style": "sliding",
+   "title": "Раздвижные и скрытые · KOP-D-061",
+   "image": "img/doors/kop-d-061.jpg",
+   "fit": "cover",
+   "w": 704,
+   "h": 820
+  },
+  {
+   "id": "kop-d-062",
+   "code": "KOP-D-062",
+   "style": "sliding",
+   "title": "Раздвижные и скрытые · KOP-D-062",
+   "image": "img/doors/kop-d-062.jpg",
+   "fit": "cover",
+   "w": 590,
+   "h": 548
+  },
+  {
+   "id": "kop-d-063",
+   "code": "KOP-D-063",
+   "style": "sliding",
+   "title": "Раздвижные и скрытые · KOP-D-063",
+   "image": "img/doors/kop-d-063.jpg",
+   "fit": "cover",
+   "w": 590,
+   "h": 447
+  },
+  {
+   "id": "kop-d-064",
+   "code": "KOP-D-064",
+   "style": "sliding",
+   "title": "Раздвижные и скрытые · KOP-D-064",
+   "image": "img/doors/kop-d-064.jpg",
+   "fit": "cover",
+   "w": 590,
+   "h": 689
+  },
+  {
+   "id": "kop-d-065",
+   "code": "KOP-D-065",
+   "style": "sliding",
+   "title": "Раздвижные и скрытые · KOP-D-065",
+   "image": "img/doors/kop-d-065.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 641
+  },
+  {
+   "id": "kop-d-066",
+   "code": "KOP-D-066",
+   "style": "sliding",
+   "title": "Раздвижные и скрытые · KOP-D-066",
+   "image": "img/doors/kop-d-066.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 632
+  },
+  {
+   "id": "kop-d-067",
+   "code": "KOP-D-067",
+   "style": "sliding",
+   "title": "Раздвижные и скрытые · KOP-D-067",
+   "image": "img/doors/kop-d-067.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 706
+  },
+  {
+   "id": "kop-d-068",
+   "code": "KOP-D-068",
+   "style": "sliding",
+   "title": "Раздвижные и скрытые · KOP-D-068",
+   "image": "img/doors/kop-d-068.jpg",
+   "fit": "cover",
+   "w": 584,
+   "h": 702
+  },
+  {
+   "id": "kop-d-069",
+   "code": "KOP-D-069",
+   "style": "custom",
+   "title": "Мебель под заказ · KOP-D-069",
+   "image": "img/doors/kop-d-069.jpg",
+   "fit": "cover",
+   "w": 664,
+   "h": 729
+  },
+  {
+   "id": "kop-d-070",
+   "code": "KOP-D-070",
+   "style": "custom",
+   "title": "Мебель под заказ · KOP-D-070",
+   "image": "img/doors/kop-d-070.jpg",
+   "fit": "cover",
+   "w": 408,
+   "h": 261
+  },
+  {
+   "id": "kop-d-071",
+   "code": "KOP-D-071",
+   "style": "custom",
+   "title": "Мебель под заказ · KOP-D-071",
+   "image": "img/doors/kop-d-071.jpg",
+   "fit": "cover",
+   "w": 522,
+   "h": 326
+  },
+  {
+   "id": "kop-d-072",
+   "code": "KOP-D-072",
+   "style": "custom",
+   "title": "Мебель под заказ · KOP-D-072",
+   "image": "img/doors/kop-d-072.jpg",
+   "fit": "cover",
+   "w": 522,
+   "h": 336
+  }
+ ]
+}

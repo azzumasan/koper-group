@@ -124,7 +124,8 @@
     const drawerOpen = $('#drawer').classList.contains('open');
     $('#favbar').hidden = n === 0 || drawerOpen;
     updateMcta();
-    $$('#grid .fav').forEach((b) => b.setAttribute('aria-pressed', state.favs.has(b.dataset.id)));
+    $$('#grid .fav, #doorGrid .fav').forEach((b) => b.setAttribute('aria-pressed', state.favs.has(b.dataset.id)));
+    syncLb();
     renderLeadItems();
     if (drawerOpen) renderDrawer(true);
   }
@@ -144,11 +145,17 @@
   }
 
   function renderCatalog() {
+    const nDoors = (state.doors || []).length;
     const chips = [{ id: 'all', title: 'Всё' }, ...state.cats];
     $('#chips').innerHTML = chips.map((c) => {
-      const n = c.id === 'all' ? state.products.length : state.products.filter((p) => p.cat === c.id).length;
+      const n = c.id === 'all' ? state.products.length : c.id === 'doors' ? nDoors : state.products.filter((p) => p.cat === c.id).length;
+      if (!n && c.id !== 'all') return '';  // пустые категории не показываем
       return `<button class="chip" type="button" role="tab" aria-selected="${c.id === state.cat}" data-cat="${esc(c.id)}">${esc(c.title)}<span>${n}</span></button>`;
     }).join('');
+    const isDoors = state.cat === 'doors' && nDoors > 0;   // «Двери»: фото-каталог, сразу разбитый по стилям
+    $('#grid').hidden = isDoors;
+    $('#doorsPane').hidden = !isDoors;
+    if (isDoors) { renderDoors(); return; }
     const group = state.cat.split('+');  // «soft+tables»: направление из нескольких категорий
     const items = state.cat === 'all' ? state.products : state.products.filter((p) => group.includes(p.cat));
     $('#grid').innerHTML = items.length ? items.map(cardHTML).join('') : '<p class="empty">В этой категории пока пусто.</p>';
@@ -419,7 +426,7 @@
       const cat = state.cats.find((c) => c.id === p.cat);
       return `<li class="saved-item">
         <div class="tile t${(p.tone || 0) % 4}">${p.image ? `<img src="${esc(p.image)}" alt="">` : icon(p.icon)}</div>
-        <div><small>${esc(cat ? cat.title : '')}</small><h4>${esc(p.title)}</h4></div>
+        <div><small>${esc(cat ? cat.title : (p.styleTitle || ''))}</small><h4>${esc(p.title)}</h4></div>
         <button class="x" type="button" data-unsave="${esc(id)}" aria-label="Убрать: ${esc(p.title)}">×</button>
       </li>`;
     }).join('');
@@ -694,6 +701,108 @@
     }
   }
 
+  /* ---------------------------------------------------------------- каталог дверей */
+  const doorState = { style: 'all', list: [], lb: -1 };
+
+  function loadDoors(data) {
+    state.doorStyles = data.styles || [];
+    state.doors = (data.items || []).map((d) => ({
+      ...d, cat: 'door', icon: 'door', tone: 0, desc: '',
+      styleTitle: (state.doorStyles.find((s) => s.id === d.style) || {}).title || '',
+    }));
+    state.doors.forEach((d) => state.byId.set(d.id, d));
+  }
+
+  function renderDoors() {
+    const box = $('#doorGrid');
+    if (!box || !state.doors || !state.doors.length) return;
+    const all = [{ id: 'all', title: 'Все стили', count: state.doors.length }, ...state.doorStyles];
+    $('#doorChips').innerHTML = all.map((c) =>
+      `<button class="chip" type="button" role="tab" aria-selected="${c.id === doorState.style}" data-style="${esc(c.id)}">${esc(c.title)}<span>${c.count}</span></button>`).join('');
+    const styles = doorState.style === 'all' ? state.doorStyles : state.doorStyles.filter((s) => s.id === doorState.style);
+    doorState.list = [];   // порядок показа = порядок листания в лайтбоксе
+    box.innerHTML = styles.map((s) => {
+      const items = state.doors.filter((d) => d.style === s.id);
+      const cards = items.map((d) => {
+        const i = doorState.list.length;
+        doorState.list.push(d);
+        const on = state.favs.has(d.id);
+        return `<figure class="dcard fit-${esc(d.fit || 'cover')}">
+          <button class="dopen" type="button" data-i="${i}" aria-label="Открыть фото: ${esc(d.title)}"><img src="${esc(d.image)}" width="${d.w}" height="${d.h}" loading="lazy" alt="${esc(d.title)}"></button>
+          <figcaption><b>${esc(d.code)}</b><span>${esc(d.styleTitle)}</span></figcaption>
+          <button class="fav" type="button" data-id="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? 'Убрать из сохранённого: ' : 'Сохранить: '}${esc(d.title)}">${HEART}</button>
+        </figure>`;
+      }).join('');
+      return `<section class="dgroup"><h3 class="dgroup-h">${esc(s.title)}<span>${items.length}</span></h3><div class="dgrid">${cards}</div></section>`;
+    }).join('');
+  }
+
+  function syncLb() {
+    if (doorState.lb < 0) return;
+    const d = doorState.list[doorState.lb];
+    if (!d) return;
+    const img = $('#lbImg');
+    if (!img.src.endsWith(d.image)) img.src = d.image;
+    img.alt = d.title;
+    $('#lbCode').textContent = d.code;
+    $('#lbStyle').textContent = d.styleTitle;
+    const on = state.favs.has(d.id);
+    const b = $('#lbFav');
+    b.setAttribute('aria-pressed', on);
+    b.textContent = on ? 'Сохранено ✓' : 'Сохранить';
+  }
+  function openLb(i) {
+    doorState.lb = i;
+    syncLb();
+    $('#lb').hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('#lbClose').focus();
+  }
+  function closeLb() {
+    $('#lb').hidden = true;
+    doorState.lb = -1;
+    document.body.style.overflow = '';
+  }
+  function stepLb(dir) {
+    const n = doorState.list.length;
+    if (!n) return;
+    doorState.lb = (doorState.lb + dir + n) % n;
+    syncLb();
+  }
+
+  function bindDoors() {
+    if (!$('#doorGrid')) return;
+    $('#doorChips').addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b) return;
+      doorState.style = b.dataset.style;
+      renderDoors();
+      $(`#doorChips .chip[data-style="${doorState.style}"]`).focus({ preventScroll: true });
+    });
+    $('#doorGrid').addEventListener('click', (e) => {
+      const f = e.target.closest('.fav');
+      if (f) return toggleFav(f.dataset.id, f);
+      const o = e.target.closest('.dopen');
+      if (o) openLb(+o.dataset.i);
+    });
+    $('#lbClose').addEventListener('click', closeLb);
+    $('#lb').addEventListener('click', (e) => { if (e.target.id === 'lb') closeLb(); });
+    $('#lbPrev').addEventListener('click', () => stepLb(-1));
+    $('#lbNext').addEventListener('click', () => stepLb(1));
+    $('#lbFav').addEventListener('click', () => { const d = doorState.list[doorState.lb]; if (d) toggleFav(d.id); });
+    $('#lbAsk').addEventListener('click', () => {  // «Запросить цену»: добавляем модель в подборку и уходим к заявке
+      const d = doorState.list[doorState.lb];
+      if (d && !state.favs.has(d.id)) toggleFav(d.id);
+      closeLb();
+    });
+    addEventListener('keydown', (e) => {
+      if (doorState.lb < 0) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'ArrowLeft') stepLb(-1);
+      else if (e.key === 'ArrowRight') stepLb(1);
+    });
+  }
+
   /* ---------------------------------------------------------------- запуск */
   async function init() {
     try {
@@ -705,6 +814,10 @@
     } catch {
       $('#grid').innerHTML = '<p class="empty">Не удалось загрузить каталог. Обновите страницу.</p>';
     }
+    try {
+      const dr = await fetch('doors.json');
+      if (dr.ok) loadDoors(await dr.json());
+    } catch { /* каталога дверей нет: раздел скрывается */ }
     loadLocalFavs();
     renderContacts();
     setupPage();
@@ -713,6 +826,7 @@
     renderCatalog();
     renderFavUI();
     bind();
+    bindDoors();
     if (CFG.static) {
       // сайт без сервера: нет кабинета и формы, вместо них кнопки связи
       document.documentElement.classList.add('static');

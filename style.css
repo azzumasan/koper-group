@@ -592,3 +592,55 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
   .rv { opacity: 1; transform: none; }
   .ticker-track { animation: none; }
 }
+
+/* ---------- каталог дверей ---------- */
+.dgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 8px; }
+.dcard { position: relative; margin: 0; border-radius: 16px; overflow: hidden; background: var(--white); }
+.dopen { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.dopen { aspect-ratio: 3 / 4; }
+.dopen img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+.dcard:hover .dopen img { transform: scale(1.03); }
+.dcard figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 38px 16px 12px; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; pointer-events: none; background: linear-gradient(0deg, rgba(12, 29, 23, .8), rgba(12, 29, 23, 0)); color: var(--ivory); opacity: 0; transition: opacity .25s; }
+.dcard:hover figcaption, .dcard:focus-within figcaption { opacity: 1; }
+.dcard figcaption b { font: 500 .76rem/1 var(--font-b); letter-spacing: .16em; }
+.dcard figcaption span { font-size: .8rem; opacity: .9; text-align: right; }
+.dcard .fav { right: 10px; top: 10px; width: 42px; height: 42px; }
+@media (hover: none) { .dcard figcaption { opacity: 1; } }
+@media (max-width: 520px) { .dgrid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .dcard { border-radius: 12px; } .dcard .fav { width: 38px; height: 38px; right: 6px; top: 6px; } .dcard figcaption span { display: none; } }
+
+.lb { position: fixed; inset: 0; z-index: 110; background: rgba(6, 14, 11, .95); display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; padding: 20px; gap: 6px; }
+.lb[hidden] { display: none; }
+.lb-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; min-height: 0; }
+.lb-fig img { max-width: 100%; max-height: calc(100vh - 200px); width: auto; height: auto; border-radius: 12px; background: var(--white); }
+.lb-fig figcaption { color: var(--ivory); display: flex; gap: 14px; align-items: baseline; letter-spacing: .08em; }
+.lb-fig figcaption span { color: var(--gold); font-size: .92rem; letter-spacing: 0; }
+.lb-x { position: absolute; right: 18px; top: 14px; z-index: 3; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line-l); background: rgba(12, 29, 23, .6); color: var(--ivory); font-size: 1.7rem; line-height: 1; }
+.lb-nav { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line-l); background: rgba(12, 29, 23, .6); color: var(--ivory); font-size: 2rem; line-height: 1; padding-bottom: 4px; }
+.lb-nav:hover, .lb-x:hover { border-color: var(--gold); color: var(--gold); }
+.lb-act { grid-column: 1 / -1; display: flex; justify-content: center; gap: 10px; padding-top: 4px; }
+@media (max-width: 700px) {
+  .lb { grid-template-columns: 1fr; padding: 14px 12px 18px; }
+  .lb-nav { position: absolute; top: 46%; z-index: 2; width: 44px; height: 44px; }
+  .lb-prev { left: 6px; } .lb-next { right: 6px; }
+  .lb-fig img { max-height: calc(100vh - 210px); }
+}
+
+/* ---------- вкладка «Двери» внутри каталога ---------- */
+.doors-pane[hidden] { display: none; }
+.pane-lead { margin: 4px 0 18px; max-width: 70ch; color: var(--muted); font-weight: 300; font-size: 1.05rem; }
+.chips-sub { margin-bottom: 4px; }
+.chips-sub .chip { background: transparent; border-color: var(--bronze); color: var(--bronze-d); padding: 9px 16px; font-size: .9rem; }
+.chips-sub .chip span { color: var(--bronze-d); }
+.chips-sub .chip:hover { background: rgba(167, 130, 86, .14); }
+.chips-sub .chip[aria-selected="true"] { background: var(--bronze-d); color: var(--white); border-color: var(--bronze-d); }
+.chips-sub .chip[aria-selected="true"] span { color: var(--gold-l); }
+.dgroup + .dgroup { margin-top: 12px; }
+.dgroup-h { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 16px; font: 400 clamp(1.25rem, 2.4vw, 1.7rem)/1.2 var(--font-d); }
+.dgroup-h span { font: 500 .78rem/1 var(--font-b); letter-spacing: .16em; color: var(--bronze-d); }
+.dgrid { margin-top: 0; }
+.chips-sub { flex-wrap: wrap; overflow: visible; }
+
+.dcard.fit-contain { background: #fff; }
+.dcard.fit-contain .dopen img { object-fit: contain; }
+@media (max-width: 1100px) { .dgrid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .dgrid { grid-template-columns: repeat(2, 1fr); } }
