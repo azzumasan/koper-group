@@ -78,6 +78,7 @@
         <a class="btn btn-primary" href="#lead">Оставить заявку</a>
         <a class="btn btn-ghost" href="#catalog">Смотреть каталог</a>
       </div>
+      <div class="hero-cats" id="heroCats" role="group" aria-label="Категории каталога"></div>
       <ul class="hero-points">
         <li>Средний и премиум сегмент</li>
         <li>Клиент платит заводу напрямую</li>
@@ -173,6 +174,8 @@
 
 <!-- ============ КАТАЛОГ ============ -->
 <section class="sec" id="catalog">
+  <div class="catbar" id="catBar"><button class="catbar-back" id="catBack" type="button" aria-label="Назад к странице"><span aria-hidden="true">←</span> Назад</button><b id="catBarTitle">Каталог</b></div>
+  <button class="to-top" id="toTop" type="button" aria-label="Наверх" hidden>↑</button>
   <div class="wrap">
     <header class="sec-h rv">
       <p class="eyebrow">Каталог комплектации</p>
@@ -224,6 +227,7 @@
           <div class="mf-meta"><span id="mfInfo" aria-live="polite"></span><button class="mf-reset" id="mfReset" type="button" hidden>Сбросить фильтры</button></div>
         </div>
         <div class="mgrid" id="modernGrid"></div>
+        <div class="fmore-wrap"><button class="btn btn-line" id="modMore" type="button" hidden>Показать ещё</button></div>
       </div>
 
       <div class="coll" id="collClassic" hidden>

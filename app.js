@@ -144,6 +144,43 @@
     </article>`;
   }
 
+  /* ---------------------------------------------------------------- мобильный каталог: отдельный экран */
+  const mq = matchMedia('(max-width: 720px)');
+  const isMob = () => mq.matches;
+  const PAGE = () => (isMob() ? 24 : 48);
+  let catY = 0;
+  function updateCatBar() {
+    const c = state.cats.find((x) => x.id === state.cat);
+    const t = $('#catBarTitle');
+    if (t) t.textContent = c ? c.title : (state.cat.includes('+') ? 'Мебель для дома и офиса' : 'Каталог');
+  }
+  function openCat(push = true) {
+    if (!isMob()) return;
+    if (!document.body.classList.contains('cat-open')) {
+      catY = scrollY;
+      document.body.classList.add('cat-open');
+      if (push) history.pushState({ cat: 1 }, '');
+    }
+    $('#catalog').scrollTop = 0;
+    updateCatBar();
+  }
+  function closeCat(fromPop = false) {
+    if (!document.body.classList.contains('cat-open')) return;
+    document.body.classList.remove('cat-open');
+    if (!fromPop && history.state && history.state.cat) history.back();
+    requestAnimationFrame(() => scrollTo({ top: catY, behavior: 'auto' }));
+  }
+  function pickCat(id) {
+    state.cat = id;
+    renderCatalog();
+    if (isMob()) openCat();
+  }
+  function renderHeroCats() {
+    const box = $('#heroCats');
+    if (!box || !state.cats.length) return;
+    box.innerHTML = state.cats.map((c) => `<button type="button" data-cat="${esc(c.id)}">${esc(c.title)}</button>`).join('');
+  }
+
   function renderCatalog() {
     const nDoors = (state.doors || []).length + (state.modern ? state.modern.items.length : 0);
     const furnN = (id) => (state.furn ? state.furn.items.filter((d) => d.fcat === id).length : 0);
@@ -166,6 +203,7 @@
     $('#gridH').hidden = !(fAll.length && items.length);
     $('#grid').hidden = !!fAll.length && !items.length;
     $('#grid').innerHTML = items.length ? items.map(cardHTML).join('') : '<p class="empty">В этой категории пока пусто.</p>';
+    updateCatBar();
   }
 
   /* ---------------------------------------------------------------- цепочка цены */
@@ -588,14 +626,26 @@
     $('#chips').addEventListener('click', (e) => {
       const b = e.target.closest('.chip');
       if (!b) return;
-      state.cat = b.dataset.cat;
-      renderCatalog();
-      $(`.chip[data-cat="${state.cat}"]`).focus({ preventScroll: true });
+      pickCat(b.dataset.cat);
+      if (!isMob()) $(`.chip[data-cat="${state.cat}"]`).focus({ preventScroll: true });
     });
     $('#grid').addEventListener('click', (e) => {
       const b = e.target.closest('.fav');
       if (b) toggleFav(b.dataset.id, b);
     });
+
+    $('#catBack').addEventListener('click', () => closeCat());
+    addEventListener('popstate', () => closeCat(true));
+    const cat = $('#catalog'), up = $('#toTop');
+    cat.addEventListener('scroll', () => { up.hidden = !(document.body.classList.contains('cat-open') && cat.scrollTop > 700); }, { passive: true });
+    up.addEventListener('click', () => cat.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+    $('#heroCats').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cat]');
+      if (!b) return;
+      pickCat(b.dataset.cat);
+      if (!isMob()) $('#catalog').scrollIntoView({ behavior: 'smooth' });
+    });
+    $('#modMore').addEventListener('click', () => { modState.shown = (modState.shown || PAGE()) + PAGE(); renderModern(); });
 
     // шапка
     $('#openFav').addEventListener('click', () => openDrawer('saved'));
@@ -612,9 +662,8 @@
     $('.pop').addEventListener('click', (e) => {
       const c = e.target.closest('.pop-card');
       if (!c) return;
-      state.cat = c.dataset.cats;
-      renderCatalog();
-      $('#chips').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      pickCat(c.dataset.cats);
+      if (!isMob()) $('#chips').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     });
 
     // цепочка цены
@@ -722,7 +771,7 @@
   }
 
   /* современные двери: цвета и тип полотна */
-  const modState = { color: 'all', type: 'all' };
+  const modState = { color: 'all', type: 'all', shown: 0, key: '' };
   const TYPE_ONE = { flat: 'Гладкая', panel: 'С филёнкой', glass: 'Со стеклом' };
   const plural = (n, a, b, c) => { const m = n % 100, k = n % 10; return (m > 10 && m < 15) ? c : k === 1 ? a : (k > 1 && k < 5) ? b : c; };
 
@@ -760,11 +809,14 @@
       return `<button class="chip${off ? ' off' : ''}" type="button" role="radio" aria-checked="${t.id === modState.type}" data-type="${esc(t.id)}"${off ? ' disabled' : ''}>${esc(t.title)}<span>${t.count}</span></button>`;
     }).join('');
     const list = m.items.filter((d) => inColor(d) && inType(d));
+    const mkey = modState.color + '|' + modState.type;
+    if (modState.key !== mkey) { modState.key = mkey; modState.shown = 0; }
+    const lim = modState.shown || PAGE();
     doorState.list = list;   // порядок показа = порядок листания в лайтбоксе
     const col = modState.color === 'all' ? '' : ` · ${m.byColor[modState.color].title}`;
     $('#mfInfo').innerHTML = `<b>${list.length}</b> ${plural(list.length, 'модель', 'модели', 'моделей')}${esc(col)}`;
     $('#mfReset').hidden = modState.color === 'all' && modState.type === 'all';
-    $('#modernGrid').innerHTML = list.length ? list.map((d, i) => {
+    $('#modernGrid').innerHTML = list.length ? list.slice(0, lim).map((d, i) => {
       const on = state.favs.has(d.id);
       const hex = m.byColor[d.color].hex;
       return `<figure class="mcard">
@@ -773,6 +825,9 @@
         <figcaption><b>${esc(d.code)}</b><span><i class="dot" style="--c:${hex}"></i>${esc(d.styleTitle)}</span></figcaption>
       </figure>`;
     }).join('') : '<p class="empty">Для этого сочетания моделей пока нет. Сбросьте один из фильтров.</p>';
+    const leftM = list.length - lim;
+    $('#modMore').hidden = leftM <= 0;
+    $('#modMore').textContent = `Показать ещё ${Math.min(leftM, PAGE())} из ${leftM}`;
   }
 
   function renderDoorsPane() {
@@ -796,7 +851,7 @@
       `<button class="chip" type="button" role="tab" aria-selected="${c.id === doorState.style}" data-style="${esc(c.id)}">${esc(c.title)}<span>${c.count}</span></button>`).join('');
     const styles = doorState.style === 'all' ? state.doorStyles : state.doorStyles.filter((s) => s.id === doorState.style);
     doorState.list = [];   // порядок показа = порядок листания в лайтбоксе
-    box.innerHTML = styles.map((s) => {
+    box.innerHTML = styles.map((s, si) => {
       const items = state.doors.filter((d) => d.style === s.id);
       const cards = items.map((d) => {
         const i = doorState.list.length;
@@ -808,6 +863,9 @@
           <button class="fav" type="button" data-id="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? 'Убрать из сохранённого: ' : 'Сохранить: '}${esc(d.title)}">${HEART}</button>
         </figure>`;
       }).join('');
+      if (isMob() && doorState.style === 'all') {
+        return `<details class="dgroup dgroup-fold"${si === 0 ? ' open' : ''}><summary class="dgroup-h">${esc(s.title)}<span>${items.length}</span></summary><div class="dgrid">${cards}</div></details>`;
+      }
       return `<section class="dgroup"><h3 class="dgroup-h">${esc(s.title)}<span>${items.length}</span></h3><div class="dgrid">${cards}</div></section>`;
     }).join('');
   }
@@ -907,7 +965,7 @@
       const b = e.target.closest('.chip');
       if (!b) return;
       furnState.group = b.dataset.group;
-      furnState.shown = 48;
+      furnState.shown = PAGE();
       renderCatalog();
       $(`#fChips .chip[data-group="${furnState.group}"]`).focus({ preventScroll: true });
     });
@@ -917,7 +975,7 @@
       const o = e.target.closest('.fopen');
       if (o) openLb(+o.dataset.i);
     });
-    $('#fMore').addEventListener('click', () => { furnState.shown += 48; renderCatalog(); });
+    $('#fMore').addEventListener('click', () => { furnState.shown += PAGE(); renderCatalog(); });
     $('#lbThumbs').addEventListener('click', (e) => {
       const t = e.target.closest('.lb-th');
       if (!t) return;
@@ -967,7 +1025,7 @@
 
   function renderFurniture(cats, all) {
     const key = cats.join('+');
-    if (furnState.key !== key) { furnState.key = key; furnState.group = 'all'; furnState.shown = 48; }
+    if (furnState.key !== key) { furnState.key = key; furnState.group = 'all'; furnState.shown = PAGE(); }
     const gs = state.furn.groups.filter((g) => cats.includes(g.cat));
     const chips = [{ id: 'all', title: 'Все', count: all.length }, ...gs.map((g) => ({ ...g, count: all.filter((d) => d.group === g.id).length }))];
     $('#fChips').innerHTML = gs.length > 1 ? chips.map((c) => `<button class="chip" type="button" role="tab" aria-selected="${c.id === furnState.group}" data-group="${esc(c.id)}">${esc(c.title)}<span>${c.count}</span></button>`).join('') : '';
@@ -985,7 +1043,7 @@
     }).join('');
     const left = list.length - furnState.shown;
     $('#fMore').hidden = left <= 0;
-    $('#fMore').textContent = `Показать ещё ${Math.min(left, 48)} из ${left}`;
+    $('#fMore').textContent = `Показать ещё ${Math.min(left, PAGE())} из ${left}`;
   }
 
   /* ---------------------------------------------------------------- запуск */
@@ -1007,6 +1065,7 @@
       const fr = await fetch('furniture.json');
       if (fr.ok) loadFurn(await fr.json());
     } catch { /* фото-каталога мебели нет: остаются обычные карточки */ }
+    renderHeroCats();
     loadLocalFavs();
     renderContacts();
     setupPage();

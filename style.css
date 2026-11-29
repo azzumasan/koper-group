@@ -764,3 +764,47 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 
 /* меню: добавили пункт «Качество», сжимаем отступы, чтобы всё помещалось */
 @media (min-width: 1281px) { .nav { gap: 18px; } .nav a { letter-spacing: .12em; } }
+
+/* ======================= телефон: каталог отдельным экраном ======================= */
+.catbar, .to-top { display: none; }
+.hero-cats { display: none; }
+details.dgroup > summary { list-style: none; cursor: pointer; }
+details.dgroup > summary::-webkit-details-marker { display: none; }
+@media (max-width: 720px) {
+  .hero-cats { display: flex; gap: 8px; overflow-x: auto; margin: 22px -16px 0; padding: 2px 16px 8px; scrollbar-width: none; }
+  .hero-cats::-webkit-scrollbar { display: none; }
+  .hero-cats button { flex: none; padding: 10px 15px; border-radius: 999px; border: 1px solid rgba(201, 165, 116, .55); background: transparent; color: var(--ivory); font: 500 .86rem/1 var(--font-b); }
+
+  /* закрытое состояние: на странице только категории */
+  body:not(.cat-open) #fPane, body:not(.cat-open) #gridH, body:not(.cat-open) #grid, body:not(.cat-open) #doorsPane { display: none !important; }
+  body:not(.cat-open) #chips { flex-wrap: wrap; overflow: visible; padding-bottom: 6px; }
+  body:not(.cat-open) #chips .chip[aria-selected="true"] { background: var(--white); color: inherit; border-color: var(--line); }
+  body:not(.cat-open) #chips .chip[aria-selected="true"] span { color: var(--muted); }
+
+  /* открытое состояние: каталог на весь экран под шапкой */
+  body.cat-open { overflow: hidden; }
+  body.cat-open #catalog { position: fixed; left: 0; right: 0; top: var(--hdr); bottom: 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain; background: var(--ivory); padding: 0 0 96px; }
+  body.cat-open #catalog .sec-h, body.cat-open #catalog .pop, body.cat-open #catalog #chips, body.cat-open #catalog > .wrap > .note { display: none; }
+  body.cat-open .mcta { display: none; }
+  body.cat-open .catbar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--ivory); border-bottom: 1px solid var(--line); }
+  .catbar-back { border: 1px solid var(--line); background: var(--white); border-radius: 999px; padding: 9px 15px; font: 500 .9rem/1 var(--font-b); }
+  .catbar b { font: 500 1rem/1.2 var(--font-b); }
+  body.cat-open #catalog > .wrap { padding-top: 12px; }
+  body.cat-open #fChips, body.cat-open #doorChips, body.cat-open .ctabs { position: sticky; top: 56px; z-index: 5; background: var(--ivory); padding-top: 6px; }
+  body.cat-open .to-top { display: grid; place-items: center; position: fixed; right: 14px; bottom: 86px; z-index: 51; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(201, 165, 116, .5); background: var(--forest); color: var(--gold); font-size: 1.3rem; box-shadow: 0 10px 24px -10px rgba(12, 29, 23, .7); }
+  body.cat-open .to-top[hidden] { display: none; }
+
+  .pop { display: none; }
+
+  /* компактные карточки */
+  .fgrid { gap: 12px 8px; }
+  .fcard figcaption { padding-top: 6px; }
+  .fcard figcaption span { display: none; }
+  .fcard figcaption em { font-size: .74rem; }
+  .ftile { aspect-ratio: 1 / 1; }
+  .dgroup-fold { margin-top: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 0 12px 12px; }
+  .dgroup-fold > summary.dgroup-h { margin: 0; padding: 14px 2px; display: flex; align-items: baseline; justify-content: space-between; }
+  .dgroup-fold > summary.dgroup-h::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--bronze-d); margin-left: auto; padding-left: 12px; }
+  .dgroup-fold[open] > summary.dgroup-h::after { content: "\2013"; }
+  .mcard figcaption span { display: none; }
+}
