@@ -744,3 +744,13 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 @media (max-width: 720px) { .fgrid { grid-template-columns: repeat(2, 1fr); gap: 16px 10px; } .ftile { border-radius: 12px; } .fcard figcaption span { font-size: .86rem; } .fcard figcaption em { font-size: .78rem; } .lb-fig img { max-height: calc(100vh - 330px); } }
 
 .ftile.scene { background: #efeae1; }
+
+/* современные двери: кадр целиком (дверь + обстановка + тень), без «подставки» */
+.mtile { background: #ece7de; }
+.mtile img { left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transform: none; border-radius: 0; box-shadow: none; }
+.mopen:hover .mtile img { transform: scale(1.04); }
+
+/* протоколы испытаний */
+.cert-grid .cert-k { font: 400 clamp(1.9rem, 3.4vw, 2.6rem)/1.1 var(--font-d); color: var(--bronze-d); margin: 0 0 .5rem; }
+.cert-grid .cert-k small { font-size: .45em; letter-spacing: .08em; }
+.cert-grid .panel-dark .cert-k { color: var(--gold, #d9b47a); }
