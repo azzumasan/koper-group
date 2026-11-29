@@ -3709,25 +3709,25 @@
     "id": "white",
     "title": "Белый",
     "hex": "#fffcf7",
-    "count": 25
+    "count": 24
    },
    {
     "id": "milk",
     "title": "Молочный",
     "hex": "#eaddd4",
-    "count": 18
+    "count": 17
    },
    {
     "id": "lightoak",
     "title": "Светлый дуб",
     "hex": "#cb9c76",
-    "count": 30
+    "count": 28
    },
    {
     "id": "oak",
     "title": "Натуральный дуб",
     "hex": "#aa7856",
-    "count": 32
+    "count": 33
    },
    {
     "id": "greige",
@@ -3739,13 +3739,13 @@
     "id": "grey",
     "title": "Серый",
     "hex": "#a09b97",
-    "count": 29
+    "count": 28
    },
    {
     "id": "walnut",
     "title": "Орех",
     "hex": "#8d6049",
-    "count": 22
+    "count": 24
    },
    {
     "id": "mocha",
@@ -3757,13 +3757,13 @@
     "id": "mahogany",
     "title": "Красное дерево",
     "hex": "#8b4e3f",
-    "count": 28
+    "count": 29
    },
    {
     "id": "darkwalnut",
     "title": "Тёмный орех",
     "hex": "#603e31",
-    "count": 22
+    "count": 24
    },
    {
     "id": "graphite",
@@ -3775,19 +3775,19 @@
     "id": "black",
     "title": "Чёрный",
     "hex": "#1e1b1c",
-    "count": 16
+    "count": 15
    }
   ],
   "types": [
    {
     "id": "flat",
     "title": "Гладкие",
-    "count": 127
+    "count": 128
    },
    {
     "id": "panel",
     "title": "С филёнкой",
-    "count": 125
+    "count": 124
    },
    {
     "id": "glass",
@@ -4037,16 +4037,6 @@
     "h": 1100
    },
    {
-    "id": "kop-d-637",
-    "code": "KOP-D-637",
-    "color": "white",
-    "type": "glass",
-    "title": "Белый · Со стеклом · KOP-D-637",
-    "image": "img/doors/modern/kop-d-637.jpg",
-    "w": 402,
-    "h": 603
-   },
-   {
     "id": "kop-d-079",
     "code": "KOP-D-079",
     "color": "milk",
@@ -4215,16 +4205,6 @@
     "image": "img/doors/modern/kop-d-091.jpg",
     "w": 421,
     "h": 632
-   },
-   {
-    "id": "kop-d-636",
-    "code": "KOP-D-636",
-    "color": "milk",
-    "type": "glass",
-    "title": "Молочный · Со стеклом · KOP-D-636",
-    "image": "img/doors/modern/kop-d-636.jpg",
-    "w": 400,
-    "h": 600
    },
    {
     "id": "kop-d-092",
@@ -4505,26 +4485,6 @@
     "image": "img/doors/modern/kop-d-107.jpg",
     "w": 280,
     "h": 420
-   },
-   {
-    "id": "kop-d-631",
-    "code": "KOP-D-631",
-    "color": "lightoak",
-    "type": "glass",
-    "title": "Светлый дуб · Со стеклом · KOP-D-631",
-    "image": "img/doors/modern/kop-d-631.jpg",
-    "w": 400,
-    "h": 598
-   },
-   {
-    "id": "kop-d-632",
-    "code": "KOP-D-632",
-    "color": "lightoak",
-    "type": "glass",
-    "title": "Светлый дуб · Со стеклом · KOP-D-632",
-    "image": "img/doors/modern/kop-d-632.jpg",
-    "w": 383,
-    "h": 575
    },
    {
     "id": "kop-d-108",
@@ -4837,14 +4797,24 @@
     "h": 584
    },
    {
-    "id": "kop-d-638",
-    "code": "KOP-D-638",
+    "id": "kop-d-631",
+    "code": "KOP-D-631",
     "color": "oak",
     "type": "glass",
-    "title": "Натуральный дуб · Со стеклом · KOP-D-638",
-    "image": "img/doors/modern/kop-d-638.jpg",
-    "w": 397,
-    "h": 596
+    "title": "Натуральный дуб · Со стеклом · KOP-D-631",
+    "image": "img/doors/modern/kop-d-631.jpg",
+    "w": 399,
+    "h": 598
+   },
+   {
+    "id": "kop-d-632",
+    "code": "KOP-D-632",
+    "color": "oak",
+    "type": "glass",
+    "title": "Натуральный дуб · Со стеклом · KOP-D-632",
+    "image": "img/doors/modern/kop-d-632.jpg",
+    "w": 383,
+    "h": 575
    },
    {
     "id": "kop-d-121",
@@ -5367,16 +5337,6 @@
     "h": 1051
    },
    {
-    "id": "kop-d-526",
-    "code": "KOP-D-526",
-    "color": "grey",
-    "type": "glass",
-    "title": "Серый · Со стеклом · KOP-D-526",
-    "image": "img/doors/modern/kop-d-526.jpg",
-    "w": 727,
-    "h": 1091
-   },
-   {
     "id": "kop-d-148",
     "code": "KOP-D-148",
     "color": "walnut",
@@ -5595,6 +5555,26 @@
     "image": "img/doors/modern/kop-d-169.jpg",
     "w": 395,
     "h": 592
+   },
+   {
+    "id": "kop-d-636",
+    "code": "KOP-D-636",
+    "color": "walnut",
+    "type": "glass",
+    "title": "Орех · Со стеклом · KOP-D-636",
+    "image": "img/doors/modern/kop-d-636.jpg",
+    "w": 400,
+    "h": 600
+   },
+   {
+    "id": "kop-d-637",
+    "code": "KOP-D-637",
+    "color": "walnut",
+    "type": "glass",
+    "title": "Орех · Со стеклом · KOP-D-637",
+    "image": "img/doors/modern/kop-d-637.jpg",
+    "w": 402,
+    "h": 603
    },
    {
     "id": "kop-d-170",
@@ -5907,6 +5887,16 @@
     "h": 671
    },
    {
+    "id": "kop-d-638",
+    "code": "KOP-D-638",
+    "color": "mahogany",
+    "type": "glass",
+    "title": "Красное дерево · Со стеклом · KOP-D-638",
+    "image": "img/doors/modern/kop-d-638.jpg",
+    "w": 397,
+    "h": 596
+   },
+   {
     "id": "kop-d-180",
     "code": "KOP-D-180",
     "color": "darkwalnut",
@@ -6107,6 +6097,16 @@
     "h": 663
    },
    {
+    "id": "kop-d-514",
+    "code": "KOP-D-514",
+    "color": "darkwalnut",
+    "type": "panel",
+    "title": "Тёмный орех · С филёнкой · KOP-D-514",
+    "image": "img/doors/modern/kop-d-514.jpg",
+    "w": 705,
+    "h": 1057
+   },
+   {
     "id": "kop-d-200",
     "code": "KOP-D-200",
     "color": "darkwalnut",
@@ -6125,6 +6125,16 @@
     "image": "img/doors/modern/kop-d-201.jpg",
     "w": 393,
     "h": 590
+   },
+   {
+    "id": "kop-d-526",
+    "code": "KOP-D-526",
+    "color": "darkwalnut",
+    "type": "glass",
+    "title": "Тёмный орех · Со стеклом · KOP-D-526",
+    "image": "img/doors/modern/kop-d-526.jpg",
+    "w": 727,
+    "h": 1091
    },
    {
     "id": "kop-d-202",
@@ -6267,6 +6277,16 @@
     "h": 1077
    },
    {
+    "id": "kop-d-560",
+    "code": "KOP-D-560",
+    "color": "graphite",
+    "type": "flat",
+    "title": "Графит · Гладкая · KOP-D-560",
+    "image": "img/doors/modern/kop-d-560.jpg",
+    "w": 395,
+    "h": 592
+   },
+   {
     "id": "kop-d-566",
     "code": "KOP-D-566",
     "color": "graphite",
@@ -6345,16 +6365,6 @@
     "image": "img/doors/modern/kop-d-542.jpg",
     "w": 714,
     "h": 1071
-   },
-   {
-    "id": "kop-d-560",
-    "code": "KOP-D-560",
-    "color": "graphite",
-    "type": "panel",
-    "title": "Графит · С филёнкой · KOP-D-560",
-    "image": "img/doors/modern/kop-d-560.jpg",
-    "w": 395,
-    "h": 592
    },
    {
     "id": "kop-d-561",
@@ -6515,16 +6525,6 @@
     "image": "img/doors/modern/kop-d-219.jpg",
     "w": 419,
     "h": 628
-   },
-   {
-    "id": "kop-d-514",
-    "code": "KOP-D-514",
-    "color": "black",
-    "type": "panel",
-    "title": "Чёрный · С филёнкой · KOP-D-514",
-    "image": "img/doors/modern/kop-d-514.jpg",
-    "w": 705,
-    "h": 1057
    },
    {
     "id": "kop-d-220",
