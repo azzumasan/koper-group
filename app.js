@@ -10,7 +10,7 @@
   const state = {
     products: [], cats: [], byId: new Map(),
     user: null, favs: new Set(), leads: [],
-    cat: 'all', tab: 'saved', authMode: 'login', mode: 'usual',
+    cat: 'korpus', tab: 'saved', authMode: 'login', mode: 'usual',
     calcText: '',
   };
 
@@ -147,7 +147,7 @@
   function renderCatalog() {
     const nDoors = (state.doors || []).length + (state.modern ? state.modern.items.length : 0);
     const furnN = (id) => (state.furn ? state.furn.items.filter((d) => d.fcat === id).length : 0);
-    const chips = [{ id: 'all', title: 'Всё' }, ...state.cats];
+    const chips = [...state.cats];
     $('#chips').innerHTML = chips.map((c) => {
       const n = c.id === 'all' ? state.products.length : c.id === 'doors' ? nDoors : state.products.filter((p) => p.cat === c.id).length + furnN(c.id);
       if (!n && c.id !== 'all') return '';  // пустые категории не показываем

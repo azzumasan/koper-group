@@ -757,3 +757,10 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 
 /* фото-сцены заполняют карточку целиком (вертикальные тоже) */
 .ftile.scene img { object-fit: cover; }
+
+/* исправления: миниатюры «Сохранённого» заполняют квадрат, категории переносятся на строки */
+.saved-item .tile img.mod { object-fit: cover; }
+@media (min-width: 900px) { #chips.chips { flex-wrap: wrap; overflow: visible; } }
+
+/* меню: добавили пункт «Качество», сжимаем отступы, чтобы всё помещалось */
+@media (min-width: 1281px) { .nav { gap: 18px; } .nav a { letter-spacing: .12em; } }
