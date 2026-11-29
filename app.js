@@ -635,6 +635,17 @@
     });
 
     $('#catBack').addEventListener('click', () => closeCat());
+    // ссылки на разделы страницы, нажатые при открытом каталоге: сначала закрываем его, потом переходим
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || !document.body.classList.contains('cat-open')) return;
+      const id = a.getAttribute('href');
+      const t = id.length > 1 ? document.querySelector(id) : null;
+      if (!t) return;
+      e.preventDefault();
+      closeCat();
+      setTimeout(() => t.scrollIntoView({ behavior: 'auto', block: 'start' }), 90);
+    }, true);
     addEventListener('popstate', () => closeCat(true));
     const cat = $('#catalog'), up = $('#toTop');
     cat.addEventListener('scroll', () => { up.hidden = !(document.body.classList.contains('cat-open') && cat.scrollTop > 700); }, { passive: true });
