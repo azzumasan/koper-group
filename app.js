@@ -145,7 +145,7 @@
   }
 
   function renderCatalog() {
-    const nDoors = (state.doors || []).length;
+    const nDoors = (state.doors || []).length + (state.modern ? state.modern.items.length : 0);
     const chips = [{ id: 'all', title: 'Всё' }, ...state.cats];
     $('#chips').innerHTML = chips.map((c) => {
       const n = c.id === 'all' ? state.products.length : c.id === 'doors' ? nDoors : state.products.filter((p) => p.cat === c.id).length;
@@ -155,7 +155,7 @@
     const isDoors = state.cat === 'doors' && nDoors > 0;   // «Двери»: фото-каталог, сразу разбитый по стилям
     $('#grid').hidden = isDoors;
     $('#doorsPane').hidden = !isDoors;
-    if (isDoors) { renderDoors(); return; }
+    if (isDoors) { renderDoorsPane(); return; }
     const group = state.cat.split('+');  // «soft+tables»: направление из нескольких категорий
     const items = state.cat === 'all' ? state.products : state.products.filter((p) => group.includes(p.cat));
     $('#grid').innerHTML = items.length ? items.map(cardHTML).join('') : '<p class="empty">В этой категории пока пусто.</p>';
@@ -425,7 +425,7 @@
       const p = state.byId.get(id);
       const cat = state.cats.find((c) => c.id === p.cat);
       return `<li class="saved-item">
-        <div class="tile t${(p.tone || 0) % 4}">${p.image ? `<img src="${esc(p.image)}" alt="">` : icon(p.icon)}</div>
+        <div class="tile t${(p.tone || 0) % 4}">${p.image ? `<img class="${p.coll === 'modern' ? 'mod' : ''}" src="${esc(p.image)}" alt="">` : icon(p.icon)}</div>
         <div><small>${esc(cat ? cat.title : (p.styleTitle || ''))}</small><h4>${esc(p.title)}</h4></div>
         <button class="x" type="button" data-unsave="${esc(id)}" aria-label="Убрать: ${esc(p.title)}">×</button>
       </li>`;
@@ -702,7 +702,7 @@
   }
 
   /* ---------------------------------------------------------------- каталог дверей */
-  const doorState = { style: 'all', list: [], lb: -1 };
+  const doorState = { style: 'all', coll: 'modern', list: [], lb: -1 };
 
   function loadDoors(data) {
     state.doorStyles = data.styles || [];
@@ -711,6 +711,74 @@
       styleTitle: (state.doorStyles.find((s) => s.id === d.style) || {}).title || '',
     }));
     state.doors.forEach((d) => state.byId.set(d.id, d));
+    loadModern(data.modern);
+  }
+
+  /* современные двери: цвета и тип полотна */
+  const modState = { color: 'all', type: 'all' };
+  const TYPE_ONE = { flat: 'Гладкая', panel: 'С филёнкой', glass: 'Со стеклом' };
+  const plural = (n, a, b, c) => { const m = n % 100, k = n % 10; return (m > 10 && m < 15) ? c : k === 1 ? a : (k > 1 && k < 5) ? b : c; };
+
+  function loadModern(m) {
+    if (!m || !m.items || !m.items.length) return;
+    const ct = Object.fromEntries(m.colors.map((c) => [c.id, c]));
+    state.modern = {
+      colors: m.colors, types: m.types, byColor: ct,
+      items: m.items.map((d) => ({
+        ...d, cat: 'door', icon: 'door', tone: 0, desc: '', coll: 'modern',
+        styleTitle: `${ct[d.color].title} · ${TYPE_ONE[d.type] || ''}`,
+      })),
+    };
+    state.modern.items.forEach((d) => state.byId.set(d.id, d));
+  }
+
+  function renderModern() {
+    const m = state.modern;
+    if (!m) return;
+    const inType = (d) => modState.type === 'all' || d.type === modState.type;
+    const inColor = (d) => modState.color === 'all' || d.color === modState.color;
+    // цвета: числа учитывают выбранный тип; пустые затемняются
+    const nType = m.items.filter(inType);
+    const sw = [{ id: 'all', title: 'Все', count: nType.length }, ...m.colors.map((c) => ({ ...c, count: nType.filter((d) => d.color === c.id).length }))];
+    $('#swatches').innerHTML = sw.map((c) => {
+      const off = !c.count && c.id !== modState.color;
+      return `<button class="sw${off ? ' off' : ''}" type="button" role="radio" aria-checked="${c.id === modState.color}" data-color="${esc(c.id)}"${off ? ' disabled' : ''} title="${esc(c.title)}: ${c.count}" aria-label="${esc(c.title)}, ${c.count}">
+        <i class="${c.hex ? '' : 'sw-all'}"${c.hex ? ` style="--c:${c.hex}"` : ''}></i><em>${esc(c.title)}</em></button>`;
+    }).join('');
+    // типы: числа учитывают выбранный цвет
+    const nColor = m.items.filter(inColor);
+    const ty = [{ id: 'all', title: 'Все', count: nColor.length }, ...m.types.map((t) => ({ ...t, count: nColor.filter((d) => d.type === t.id).length }))];
+    $('#typeChips').innerHTML = ty.map((t) => {
+      const off = !t.count && t.id !== modState.type;
+      return `<button class="chip${off ? ' off' : ''}" type="button" role="radio" aria-checked="${t.id === modState.type}" data-type="${esc(t.id)}"${off ? ' disabled' : ''}>${esc(t.title)}<span>${t.count}</span></button>`;
+    }).join('');
+    const list = m.items.filter((d) => inColor(d) && inType(d));
+    doorState.list = list;   // порядок показа = порядок листания в лайтбоксе
+    const col = modState.color === 'all' ? '' : ` · ${m.byColor[modState.color].title}`;
+    $('#mfInfo').innerHTML = `<b>${list.length}</b> ${plural(list.length, 'модель', 'модели', 'моделей')}${esc(col)}`;
+    $('#mfReset').hidden = modState.color === 'all' && modState.type === 'all';
+    $('#modernGrid').innerHTML = list.length ? list.map((d, i) => {
+      const on = state.favs.has(d.id);
+      const hex = m.byColor[d.color].hex;
+      return `<figure class="mcard">
+        <button class="mopen" type="button" data-i="${i}" aria-label="Открыть фото: ${esc(d.title)}"><span class="mtile"><img src="${esc(d.image)}" width="${d.w}" height="${d.h}" loading="lazy" alt="${esc(d.title)}"></span></button>
+        <button class="fav" type="button" data-id="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? 'Убрать из сохранённого: ' : 'Сохранить: '}${esc(d.title)}">${HEART}</button>
+        <figcaption><b>${esc(d.code)}</b><span><i class="dot" style="--c:${hex}"></i>${esc(d.styleTitle)}</span></figcaption>
+      </figure>`;
+    }).join('') : '<p class="empty">Для этого сочетания моделей пока нет. Сбросьте один из фильтров.</p>';
+  }
+
+  function renderDoorsPane() {
+    const hasM = !!state.modern, hasC = !!(state.doors && state.doors.length);
+    if (doorState.coll === 'modern' && !hasM) doorState.coll = 'classic';
+    if (doorState.coll === 'classic' && !hasC) doorState.coll = 'modern';
+    $('#cntModern').textContent = hasM ? state.modern.items.length : '';
+    $('#cntClassic').textContent = hasC ? state.doors.length : '';
+    $$('#collTabs .ctab').forEach((b) => b.setAttribute('aria-selected', b.dataset.coll === doorState.coll));
+    $('#collTabs').hidden = !(hasM && hasC);
+    $('#collModern').hidden = doorState.coll !== 'modern';
+    $('#collClassic').hidden = doorState.coll !== 'classic';
+    if (doorState.coll === 'modern') renderModern(); else renderDoors();
   }
 
   function renderDoors() {
@@ -744,6 +812,7 @@
     const img = $('#lbImg');
     if (!img.src.endsWith(d.image)) img.src = d.image;
     img.alt = d.title;
+    img.classList.toggle('tall', d.coll === 'modern');
     $('#lbCode').textContent = d.code;
     $('#lbStyle').textContent = d.styleTitle;
     const on = state.favs.has(d.id);
@@ -783,6 +852,33 @@
       const f = e.target.closest('.fav');
       if (f) return toggleFav(f.dataset.id, f);
       const o = e.target.closest('.dopen');
+      if (o) openLb(+o.dataset.i);
+    });
+    $('#collTabs').addEventListener('click', (e) => {
+      const b = e.target.closest('.ctab');
+      if (!b || b.dataset.coll === doorState.coll) return;
+      doorState.coll = b.dataset.coll;
+      renderDoorsPane();
+    });
+    $('#swatches').addEventListener('click', (e) => {
+      const b = e.target.closest('.sw');
+      if (!b || b.disabled) return;
+      modState.color = b.dataset.color;
+      renderModern();
+      $(`#swatches .sw[data-color="${modState.color}"]`).focus({ preventScroll: true });
+    });
+    $('#typeChips').addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b || b.disabled) return;
+      modState.type = b.dataset.type;
+      renderModern();
+      $(`#typeChips .chip[data-type="${modState.type}"]`).focus({ preventScroll: true });
+    });
+    $('#mfReset').addEventListener('click', () => { modState.color = 'all'; modState.type = 'all'; renderModern(); });
+    $('#modernGrid').addEventListener('click', (e) => {
+      const f = e.target.closest('.fav');
+      if (f) return toggleFav(f.dataset.id, f);
+      const o = e.target.closest('.mopen');
       if (o) openLb(+o.dataset.i);
     });
     $('#lbClose').addEventListener('click', closeLb);

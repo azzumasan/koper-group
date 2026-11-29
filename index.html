@@ -203,9 +203,26 @@
     <div class="chips" id="chips" role="tablist" aria-label="Категории"></div>
     <div class="grid" id="grid" aria-live="polite"></div>
     <div class="doors-pane" id="doorsPane" hidden>
-      <p class="pane-lead">Двери разбиты по стилям: листайте всё подряд или выберите один стиль. Сохраните понравившиеся модели, и мы пришлём цены, размеры и сроки.</p>
-      <div class="chips chips-sub" id="doorChips" role="tablist" aria-label="Стили дверей"></div>
-      <div id="doorGrid" aria-live="polite"></div>
+      <div class="ctabs" id="collTabs" role="tablist" aria-label="Коллекции дверей">
+        <button class="ctab" type="button" role="tab" data-coll="modern" aria-selected="true">Современные<span id="cntModern"></span></button>
+        <button class="ctab" type="button" role="tab" data-coll="classic" aria-selected="false">Классика и другие<span id="cntClassic"></span></button>
+      </div>
+
+      <div class="coll" id="collModern">
+        <p class="pane-lead">Выберите цвет и тип полотна: подберём модели под ваш интерьер. Нравится дверь, нажмите на сердечко, и она попадёт в вашу подборку.</p>
+        <div class="mfilters">
+          <div class="mf-row"><span class="mf-lbl">Цвет</span><div class="swatches" id="swatches" role="radiogroup" aria-label="Цвет двери"></div></div>
+          <div class="mf-row"><span class="mf-lbl">Тип</span><div class="chips chips-sub" id="typeChips" role="radiogroup" aria-label="Тип двери"></div></div>
+          <div class="mf-meta"><span id="mfInfo" aria-live="polite"></span><button class="mf-reset" id="mfReset" type="button" hidden>Сбросить фильтры</button></div>
+        </div>
+        <div class="mgrid" id="modernGrid"></div>
+      </div>
+
+      <div class="coll" id="collClassic" hidden>
+        <p class="pane-lead">Резные, арочные, двустворчатые и цветные «Моранди»: выберите один стиль или листайте все.</p>
+        <div class="chips chips-sub" id="doorChips" role="tablist" aria-label="Стили дверей"></div>
+        <div id="doorGrid" aria-live="polite"></div>
+      </div>
       <p class="note">Цена зависит от модели, размера и объёма заказа: рассчитаем по запросу. Образцы покажем до заказа.</p>
     </div>
     <p class="note">Не нашли нужное? Напишите в заявке, что ищете: подберём на заводах.</p>
