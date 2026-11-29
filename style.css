@@ -754,3 +754,6 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 .cert-grid .cert-k { font: 400 clamp(1.9rem, 3.4vw, 2.6rem)/1.1 var(--font-d); color: var(--bronze-d); margin: 0 0 .5rem; }
 .cert-grid .cert-k small { font-size: .45em; letter-spacing: .08em; }
 .cert-grid .panel-dark .cert-k { color: var(--gold, #d9b47a); }
+
+/* фото-сцены заполняют карточку целиком (вертикальные тоже) */
+.ftile.scene img { object-fit: cover; }
