@@ -201,6 +201,13 @@
     </div>
 
     <div class="chips" id="chips" role="tablist" aria-label="Категории"></div>
+    <div class="fpane" id="fPane" hidden>
+      <div class="chips chips-sub" id="fChips" role="tablist" aria-label="Разделы каталога"></div>
+      <div class="fgrid" id="fGrid" aria-live="polite"></div>
+      <div class="fmore-wrap"><button class="btn btn-line" id="fMore" type="button" hidden>Показать ещё</button></div>
+      <p class="note">Цена зависит от модели, материалов и объёма заказа: рассчитаем по запросу. Образцы и точные размеры уточним до заказа.</p>
+    </div>
+    <h3 class="grid-h" id="gridH" hidden>Изготовим под ваш проект</h3>
     <div class="grid" id="grid" aria-live="polite"></div>
     <div class="doors-pane" id="doorsPane" hidden>
       <div class="ctabs" id="collTabs" role="tablist" aria-label="Коллекции дверей">
@@ -505,10 +512,10 @@
 </aside>
 
 <!-- просмотр фото двери -->
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Фото двери" hidden>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Фото изделия" hidden>
   <button class="lb-x" id="lbClose" type="button" aria-label="Закрыть">×</button>
   <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="Предыдущая">‹</button>
-  <figure class="lb-fig"><img id="lbImg" alt=""><figcaption><b id="lbCode"></b><span id="lbStyle"></span></figcaption></figure>
+  <figure class="lb-fig"><img id="lbImg" alt=""><div class="lb-thumbs" id="lbThumbs" hidden></div><figcaption><b id="lbCode"></b><span id="lbStyle"></span></figcaption><ul class="lb-specs" id="lbSpecs" hidden></ul></figure>
   <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="Следующая">›</button>
   <div class="lb-act">
     <button class="btn btn-sm btn-primary" id="lbFav" type="button" aria-pressed="false">Сохранить</button>

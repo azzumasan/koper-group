@@ -146,18 +146,25 @@
 
   function renderCatalog() {
     const nDoors = (state.doors || []).length + (state.modern ? state.modern.items.length : 0);
+    const furnN = (id) => (state.furn ? state.furn.items.filter((d) => d.fcat === id).length : 0);
     const chips = [{ id: 'all', title: 'Всё' }, ...state.cats];
     $('#chips').innerHTML = chips.map((c) => {
-      const n = c.id === 'all' ? state.products.length : c.id === 'doors' ? nDoors : state.products.filter((p) => p.cat === c.id).length;
+      const n = c.id === 'all' ? state.products.length : c.id === 'doors' ? nDoors : state.products.filter((p) => p.cat === c.id).length + furnN(c.id);
       if (!n && c.id !== 'all') return '';  // пустые категории не показываем
       return `<button class="chip" type="button" role="tab" aria-selected="${c.id === state.cat}" data-cat="${esc(c.id)}">${esc(c.title)}<span>${n}</span></button>`;
     }).join('');
     const isDoors = state.cat === 'doors' && nDoors > 0;   // «Двери»: фото-каталог, сразу разбитый по стилям
     $('#grid').hidden = isDoors;
     $('#doorsPane').hidden = !isDoors;
+    if (isDoors) $('#fPane').hidden = true, $('#gridH').hidden = true;
     if (isDoors) { renderDoorsPane(); return; }
     const group = state.cat.split('+');  // «soft+tables»: направление из нескольких категорий
+    const fAll = state.furn && state.cat !== 'all' ? state.furn.items.filter((d) => group.includes(d.fcat)) : [];
+    $('#fPane').hidden = !fAll.length;
+    if (fAll.length) renderFurniture(group, fAll);
     const items = state.cat === 'all' ? state.products : state.products.filter((p) => group.includes(p.cat));
+    $('#gridH').hidden = !(fAll.length && items.length);
+    $('#grid').hidden = !!fAll.length && !items.length;
     $('#grid').innerHTML = items.length ? items.map(cardHTML).join('') : '<p class="empty">В этой категории пока пусто.</p>';
   }
 
@@ -425,7 +432,7 @@
       const p = state.byId.get(id);
       const cat = state.cats.find((c) => c.id === p.cat);
       return `<li class="saved-item">
-        <div class="tile t${(p.tone || 0) % 4}">${p.image ? `<img class="${p.coll === 'modern' ? 'mod' : ''}" src="${esc(p.image)}" alt="">` : icon(p.icon)}</div>
+        <div class="tile t${(p.tone || 0) % 4}">${p.image ? `<img class="${(p.coll === 'modern' || p.coll === 'furn') ? 'mod' : ''}" src="${esc(p.image)}" alt="">` : icon(p.icon)}</div>
         <div><small>${esc(cat ? cat.title : (p.styleTitle || ''))}</small><h4>${esc(p.title)}</h4></div>
         <button class="x" type="button" data-unsave="${esc(id)}" aria-label="Убрать: ${esc(p.title)}">×</button>
       </li>`;
@@ -805,16 +812,29 @@
     }).join('');
   }
 
+  let lbShot = 0;
   function syncLb() {
     if (doorState.lb < 0) return;
     const d = doorState.list[doorState.lb];
     if (!d) return;
+    const shots = d.images && d.images.length ? d.images : [d.image];
+    lbShot = Math.min(lbShot, shots.length - 1);
     const img = $('#lbImg');
-    if (!img.src.endsWith(d.image)) img.src = d.image;
+    if (!img.src.endsWith(shots[lbShot])) img.src = shots[lbShot];
     img.alt = d.title;
     img.classList.toggle('tall', d.coll === 'modern');
     $('#lbCode').textContent = d.code;
     $('#lbStyle').textContent = d.styleTitle;
+    const th = $('#lbThumbs');
+    th.hidden = shots.length < 2;
+    th.innerHTML = shots.length < 2 ? '' : shots.map((u, i) => `<button type="button" class="lb-th${i === lbShot ? ' on' : ''}" data-s="${i}" aria-label="Фото ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('');
+    const sp = $('#lbSpecs');
+    const rows = [];
+    if (d.dims) rows.push(['Размер', d.dims]);
+    (d.sizes || []).forEach((t) => rows.push(['Кровать', t]));
+    if (d.mat) rows.push(['Материалы', d.mat]);
+    sp.hidden = !rows.length;
+    sp.innerHTML = rows.map(([k, v]) => `<li><span>${esc(k)}</span>${esc(v)}</li>`).join('');
     const on = state.favs.has(d.id);
     const b = $('#lbFav');
     b.setAttribute('aria-pressed', on);
@@ -822,6 +842,7 @@
   }
   function openLb(i) {
     doorState.lb = i;
+    lbShot = 0;
     syncLb();
     $('#lb').hidden = false;
     document.body.style.overflow = 'hidden';
@@ -836,6 +857,7 @@
     const n = doorState.list.length;
     if (!n) return;
     doorState.lb = (doorState.lb + dir + n) % n;
+    lbShot = 0;
     syncLb();
   }
 
@@ -881,6 +903,27 @@
       const o = e.target.closest('.mopen');
       if (o) openLb(+o.dataset.i);
     });
+    $('#fChips').addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b) return;
+      furnState.group = b.dataset.group;
+      furnState.shown = 48;
+      renderCatalog();
+      $(`#fChips .chip[data-group="${furnState.group}"]`).focus({ preventScroll: true });
+    });
+    $('#fGrid').addEventListener('click', (e) => {
+      const f = e.target.closest('.fav');
+      if (f) return toggleFav(f.dataset.id, f);
+      const o = e.target.closest('.fopen');
+      if (o) openLb(+o.dataset.i);
+    });
+    $('#fMore').addEventListener('click', () => { furnState.shown += 48; renderCatalog(); });
+    $('#lbThumbs').addEventListener('click', (e) => {
+      const t = e.target.closest('.lb-th');
+      if (!t) return;
+      lbShot = +t.dataset.s;
+      syncLb();
+    });
     $('#lbClose').addEventListener('click', closeLb);
     $('#lb').addEventListener('click', (e) => { if (e.target.id === 'lb') closeLb(); });
     $('#lbPrev').addEventListener('click', () => stepLb(-1));
@@ -891,12 +934,58 @@
       if (d && !state.favs.has(d.id)) toggleFav(d.id);
       closeLb();
     });
+    // панель фильтров прячется при прокрутке вниз и возвращается при прокрутке вверх
+    const mf = $('.mfilters');
+    let lastY = scrollY;
+    addEventListener('scroll', () => {
+      const y = scrollY, dy = y - lastY;
+      if (!mf || Math.abs(dy) < 6) return;
+      lastY = y;
+      if (dy < 0 || mf.getBoundingClientRect().top > 100) mf.classList.remove('is-hidden');
+      else mf.classList.add('is-hidden');
+    }, { passive: true });
     addEventListener('keydown', (e) => {
       if (doorState.lb < 0) return;
       if (e.key === 'Escape') closeLb();
       else if (e.key === 'ArrowLeft') stepLb(-1);
       else if (e.key === 'ArrowRight') stepLb(1);
     });
+  }
+
+  /* ---------------------------------------------------------------- мебель завода: фото-каталог */
+  const furnState = { group: 'all', shown: 48, key: '' };
+
+  function loadFurn(data) {
+    if (!data || !data.items || !data.items.length) return;
+    const gt = Object.fromEntries(data.groups.map((g) => [g.id, g.title]));
+    state.furn = {
+      groups: data.groups,
+      items: data.items.map((d) => ({ ...d, cat: 'furn', icon: 'sofa', tone: 0, desc: '', coll: 'furn', styleTitle: gt[d.group] || '' })),
+    };
+    state.furn.items.forEach((d) => state.byId.set(d.id, d));
+  }
+
+  function renderFurniture(cats, all) {
+    const key = cats.join('+');
+    if (furnState.key !== key) { furnState.key = key; furnState.group = 'all'; furnState.shown = 48; }
+    const gs = state.furn.groups.filter((g) => cats.includes(g.cat));
+    const chips = [{ id: 'all', title: 'Все', count: all.length }, ...gs.map((g) => ({ ...g, count: all.filter((d) => d.group === g.id).length }))];
+    $('#fChips').innerHTML = gs.length > 1 ? chips.map((c) => `<button class="chip" type="button" role="tab" aria-selected="${c.id === furnState.group}" data-group="${esc(c.id)}">${esc(c.title)}<span>${c.count}</span></button>`).join('') : '';
+    $('#fChips').hidden = gs.length <= 1;
+    const list = furnState.group === 'all' ? all : all.filter((d) => d.group === furnState.group);
+    doorState.list = list;   // порядок показа = порядок листания в лайтбоксе
+    $('#fGrid').innerHTML = list.slice(0, furnState.shown).map((d, i) => {
+      const on = state.favs.has(d.id);
+      const more = d.images && d.images.length > 1 ? `<i class="fcount">+${d.images.length - 1}</i>` : '';
+      return `<figure class="fcard">
+        <button class="fopen" type="button" data-i="${i}" aria-label="Открыть фото: ${esc(d.title)}"><span class="ftile${d.cut ? '' : ' scene'}"><img src="${esc(d.image)}" width="${d.w}" height="${d.h}" loading="lazy" alt="${esc(d.title)}">${more}</span></button>
+        <button class="fav" type="button" data-id="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? 'Убрать из сохранённого: ' : 'Сохранить: '}${esc(d.title)}">${HEART}</button>
+        <figcaption><b>${esc(d.code)}</b><span>${esc(d.styleTitle)}</span>${d.dims ? `<em>${esc(d.dims)}</em>` : ''}</figcaption>
+      </figure>`;
+    }).join('');
+    const left = list.length - furnState.shown;
+    $('#fMore').hidden = left <= 0;
+    $('#fMore').textContent = `Показать ещё ${Math.min(left, 48)} из ${left}`;
   }
 
   /* ---------------------------------------------------------------- запуск */
@@ -914,6 +1003,10 @@
       const dr = await fetch('doors.json');
       if (dr.ok) loadDoors(await dr.json());
     } catch { /* каталога дверей нет: раздел скрывается */ }
+    try {
+      const fr = await fetch('furniture.json');
+      if (fr.ok) loadFurn(await fr.json());
+    } catch { /* фото-каталога мебели нет: остаются обычные карточки */ }
     loadLocalFavs();
     renderContacts();
     setupPage();
