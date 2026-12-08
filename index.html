@@ -13,7 +13,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Tenor+Sans&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Tenor+Sans&family=Golos+Text:wght@400;500;600&family=Forum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -52,6 +52,9 @@
     <a href="#faq">Вопросы</a>
   </nav>
   <div class="hdr-act">
+    <div class="lang" role="group" aria-label="Язык сайта">
+      <button type="button" data-lang="ru" lang="ru">РУС</button><button type="button" data-lang="kk" lang="kk">ҚАЗ</button>
+    </div>
     <button class="pill" id="openFav" type="button" aria-label="Сохранённые товары">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/></svg>
       <b id="favCount">0</b>
@@ -296,21 +299,21 @@
     </header>
     <div class="fmts">
       <article class="fmt rv">
-        <h3>VIP-сопровождение</h3>
+        <h3>VIP: индивидуальная поездка</h3>
         <p class="fmt-sub">Один клиент, персональное сопровождение эксперта в Китае.</p>
         <dl>
-          <div><dt>Сопровождение</dt><dd>1 000 000 ₸</dd></div>
-          <div><dt>Перелёт и отель</dt><dd>За счёт клиента</dd></div>
+          <div><dt>Стоимость</dt><dd>1 200 000 ₸</dd></div>
+          <div><dt>Расходы команды</dt><dd>Перелёт и проживание 2 человек, отдельно</dd></div>
           <div><dt>Бюджет клиента</dt><dd>≈ 20–40 млн ₸</dd></div>
         </dl>
         <p class="fmt-key">Прямой выход на завод, торг за скидки.</p>
         <button class="btn btn-line pick-format" type="button" data-format="vip">Выбрать VIP</button>
       </article>
       <article class="fmt fmt-main rv">
-        <h3>Группа 3–5 клиентов</h3>
-        <p class="fmt-sub">Группа клиентов, полный цикл на стороне клиента.</p>
+        <h3>Group: групповая поездка в Китай</h3>
+        <p class="fmt-sub">Группа 3–5 клиентов, полный цикл на стороне клиента.</p>
         <dl>
-          <div><dt>Сопровождение</dt><dd>500–600 тыс ₸ с клиента</dd></div>
+          <div><dt>Стоимость</dt><dd>550 000 ₸ с клиента</dd></div>
           <div><dt>Перелёт и отель</dt><dd>Не входят в стоимость</dd></div>
           <div><dt>Бюджет клиента</dt><dd>≈ 10–20 млн ₸</dd></div>
         </dl>
@@ -329,7 +332,7 @@
         <button class="btn btn-line pick-format" type="button" data-format="office">Выбрать офис</button>
       </article>
     </div>
-    <p class="note rv">Цифры ориентировочные.</p>
+    <p class="note rv">Бюджет клиента указан ориентировочно.</p>
   </div>
 </section>
 
@@ -434,7 +437,7 @@
       <h2>Что обычно спрашивают</h2>
     </header>
     <div class="faq rv">
-      <details><summary>Сколько стоит сопровождение?</summary><p>VIP-сопровождение: 1 000 000 ₸, перелёт и отель за счёт клиента. В группе 3–5 клиентов: 500–600 тыс ₸ с клиента, перелёт и отель не входят. Выбор в офисе проходит без выезда в Китай. Цифры ориентировочные.</p></details>
+      <details><summary>Сколько стоит сопровождение?</summary><p>VIP, индивидуальная поездка: 1 200 000 ₸ плюс расходы команды (перелёт и проживание 2 человек). Group, групповая поездка в Китай: 550 000 ₸ с клиента, перелёт и отель не входят. Выбор в офисе проходит без выезда в Китай.</p></details>
       <details><summary>Кто платит заводу?</summary><p>Клиент, напрямую. Вы заключаете договор с заводом, оплачиваете заказ и карго сами и видите реальные цены.</p></details>
       <details><summary>Как вы зарабатываете?</summary><p>На старте мы берём минимальный процент, а выгоду отдаём клиентам в виде скидки. Дополнительно получаем вознаграждение от завода за выполнение плана закупок: это принятая практика в Китае. Наш интерес совпадает с вашим.</p></details>
       <details><summary>Как проверяете качество и что делать с браком?</summary><p>Завод присылает нашему специалисту видео товара до отправки. Порядок обмена и возврата при браке мы фиксируем в договорах с заводами.</p></details>
@@ -471,8 +474,8 @@
           <div class="f"><label for="fFormat">Формат</label>
             <select id="fFormat" name="format">
               <option value="unknown">Пока не знаю</option>
-              <option value="vip">VIP-сопровождение</option>
-              <option value="group">Группа 3–5 клиентов</option>
+              <option value="vip">VIP: индивидуальная поездка</option>
+              <option value="group">Group: групповая поездка</option>
               <option value="office">Выбор в офисе</option>
             </select></div>
           <div class="f"><label for="fBudget">Бюджет</label>
@@ -563,6 +566,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
+<script src="kk.js" defer></script>
+<script src="i18n.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

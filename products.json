@@ -5,6 +5,10 @@
    "title": "Корпусная мебель"
   },
   {
+   "id": "wood",
+   "title": "Изделия из дерева"
+  },
+  {
    "id": "soft",
    "title": "Мягкая мебель"
   },
@@ -27,10 +31,6 @@
   {
    "id": "bath",
    "title": "Сантехника"
-  },
-  {
-   "id": "kitchen",
-   "title": "Кухня"
   },
   {
    "id": "tiles",
@@ -167,7 +167,7 @@
   },
   {
    "id": "quartz",
-   "cat": "kitchen",
+   "cat": "korpus",
    "icon": "counter",
    "tone": 1,
    "title": "Кварцевая столешница",

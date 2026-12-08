@@ -87,7 +87,7 @@ p { margin: 0; }
 .prog { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 80; background: var(--gold); transform: scaleX(0); transform-origin: left; }
 .hdr {
   position: fixed; inset: 0 0 auto 0; z-index: 60; height: var(--hdr);
-  display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 max(24px, calc((100% - 1200px) / 2));
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 max(24px, calc((100% - 1320px) / 2));
   color: var(--ivory); transition: background .3s, box-shadow .3s;
 }
 .hdr.scrolled { background: rgba(12, 29, 23, .93); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line-l); }
@@ -145,7 +145,7 @@ p { margin: 0; }
 .arch { position: relative; aspect-ratio: 1 / 1.02; border-radius: 999px 999px 20px 20px; overflow: hidden; background: var(--forest-2); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .7); }
 .arch img { width: 100%; height: 100%; object-fit: cover; object-position: 22% 50%; transform: scale(1.06) translate(calc(var(--px) * -8px), calc(var(--py) * -6px)); transition: transform .5s ease-out; }
 .arch::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12, 29, 23, .45), rgba(12, 29, 23, 0) 38%, rgba(12, 29, 23, .35)); }
-.arch-line { position: absolute; inset: -16px 16px 16px -16px; border: 1px solid rgba(201, 165, 116, .55); border-radius: 999px 999px 20px 20px; transform: translate(calc(var(--px) * 10px), calc(var(--py) * 8px)); transition: transform .5s ease-out; pointer-events: none; }
+.arch-line { position: absolute; inset: -14px; border: 1px solid rgba(201, 165, 116, .55); border-radius: 999px 999px 34px 34px; pointer-events: none; }
 .hero-fig figcaption { margin-top: 24px; max-width: 34ch; font-size: .76rem; letter-spacing: .18em; text-transform: uppercase; color: var(--sage-l); line-height: 1.7; }
 .stamp { position: absolute; left: -44px; bottom: 36px; width: clamp(104px, 11vw, 140px); height: auto; overflow: visible; }
 .stamp-bg { fill: var(--forest); stroke: rgba(201, 165, 116, .55); stroke-width: 1; }
@@ -505,7 +505,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 /* ---------- адаптив ---------- */
-@media (max-width: 1280px) {
+@media (max-width: 1360px) {
   /* семь пунктов меню и три кнопки не помещаются в одну строку: меню уходит в «бургер» */
   .nav { position: fixed; left: 0; right: 0; top: var(--hdr); flex-direction: column; gap: 0; padding: 8px 24px 20px; background: rgba(12, 29, 23, .98); border-bottom: 1px solid var(--line-l); transform: translateY(-12px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
   .nav.open { opacity: 1; transform: none; pointer-events: auto; }
@@ -553,7 +553,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
   .hero-points { gap: 10px 22px; }
   .hero-points li { font-size: .72rem; }
   .stamp { width: 92px; left: -6px; bottom: 76px; }
-  .arch-line { inset: -10px 10px 10px -10px; }
+  .arch-line { inset: -9px; border-radius: 999px 999px 29px 29px; }
   .trio-about { grid-template-columns: 1fr; }
   .about-card, .about-card + .about-card { padding: 22px 0 6px; border-left: 0; }
   .about-card + .about-card { border-top: 1px solid var(--line); }
@@ -763,7 +763,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 @media (min-width: 900px) { #chips.chips { flex-wrap: wrap; overflow: visible; } }
 
 /* меню: добавили пункт «Качество», сжимаем отступы, чтобы всё помещалось */
-@media (min-width: 1281px) { .nav { gap: 18px; } .nav a { letter-spacing: .12em; } }
+@media (min-width: 1361px) { .nav { gap: 18px; } .nav a { letter-spacing: .12em; } }
 
 /* ======================= телефон: каталог отдельным экраном ======================= */
 .catbar, .to-top { display: none; }
@@ -811,4 +811,28 @@ details.dgroup > summary::-webkit-details-marker { display: none; }
   .dgroup-fold > summary.dgroup-h::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--bronze-d); margin-left: auto; padding-left: 12px; }
   .dgroup-fold[open] > summary.dgroup-h::after { content: "\2013"; }
   .mcard figcaption span { display: none; }
+}
+
+/* ---------- переключатель языка и шрифты казахской версии ---------- */
+/* у Jost и Tenor Sans нет букв Ә, Қ, Ң, Ө, поэтому для казахского свои шрифты */
+html[lang="kk"] { --font-d: "Forum", Georgia, serif; --font-b: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.lang { display: inline-flex; align-items: center; height: 44px; padding: 0 4px; border: 1px solid var(--line-l); border-radius: 999px; flex: none; }
+.lang button { height: 34px; min-width: 42px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: rgba(228, 223, 214, .75); font: 500 .74rem/1 "Golos Text", system-ui, sans-serif; letter-spacing: .06em; cursor: pointer; }
+.lang button:hover { color: #fff; }
+.lang button[aria-pressed="true"] { background: var(--gold); color: var(--forest); }
+@media (min-width: 1361px) { html[lang="kk"] .nav { gap: 14px; } html[lang="kk"] .nav a { letter-spacing: .04em; font-size: .74rem; } }
+@media (max-width: 760px) {
+  .hdr-act { gap: 6px; }
+  /* на узком экране остаётся одна кнопка: язык, на который можно переключиться */
+  .lang { height: 44px; width: 44px; padding: 0; justify-content: center; }
+  .lang button { min-width: 42px; height: 42px; padding: 0; color: var(--ivory); }
+  .lang button[aria-pressed="true"] { display: none; }
+}
+/* логотип в обеих версиях набран одним шрифтом */
+.logo-txt b { font-family: "Tenor Sans", "Jost", Georgia, serif; }
+.logo-txt small { font-family: "Jost", system-ui, sans-serif; }
+@media (max-width: 380px) {
+  .logo { gap: 8px; }
+  .logo-txt b { font-size: 1.05rem; letter-spacing: .05em; }
+  .hdr-act > * { flex: none; }
 }

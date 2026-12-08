@@ -2,6 +2,7 @@
   'use strict';
 
   const CFG = window.KOPER_CONFIG || {};
+  const { t, tTitle, tSpec, lang, translateDOM, setLang } = window.KOPIR_I18N;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -52,10 +53,10 @@
     }
     let res;
     try { res = await fetch(path, o); }
-    catch { throw new Error('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.'); }
+    catch { throw new Error(t('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.')); }
     let data = null;
     try { data = await res.json(); } catch { /* ответ без тела */ }
-    if (!res.ok) throw new Error((data && data.error) || 'Что-то пошло не так. Попробуйте ещё раз.');
+    if (!res.ok) throw new Error((data && data.error) || t('Что-то пошло не так. Попробуйте ещё раз.'));
     return data;
   }
 
@@ -75,13 +76,13 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
   }
 
-  const FORMATS = { vip: 'VIP-сопровождение', group: 'Группа 3–5 клиентов', office: 'Выбор в офисе', unknown: 'Формат не выбран' };
-  const BUDGETS = { lt5: 'до 5 млн ₸', '5-15': '5–15 млн ₸', '10-20': '10–20 млн ₸', '20-40': '20–40 млн ₸', gt40: 'более 40 млн ₸', unknown: 'бюджет не указан' };
-  const STATUS = { new: ['Принята', 'st-new'], work: ['В работе', 'st-work'], done: ['Закрыта', 'st-done'] };
+  const FORMATS = { vip: t('VIP: индивидуальная поездка'), group: t('Group: групповая поездка'), office: t('Выбор в офисе'), unknown: t('Формат не выбран') };
+  const BUDGETS = { lt5: t('до 5 млн ₸'), '5-15': '5–15 млн ₸', '10-20': '10–20 млн ₸', '20-40': '20–40 млн ₸', gt40: t('более 40 млн ₸'), unknown: t('бюджет не указан') };
+  const STATUS = { new: [t('Принята'), 'st-new'], work: [t('В работе'), 'st-work'], done: [t('Закрыта'), 'st-done'] };
 
   const fmtDate = (iso) => {
     const d = new Date(iso);
-    return isNaN(d) ? '' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    return isNaN(d) ? '' : d.toLocaleDateString(lang === 'kk' ? 'kk-KZ' : 'ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
   };
 
   /* ---------------------------------------------------------------- избранное */
@@ -97,7 +98,7 @@
     const ids = [...state.favs];
     syncChain = syncChain
       .then(() => api('/api/favorites', { method: 'PUT', body: { ids } }))
-      .catch(() => toast('Не удалось сохранить подборку в кабинете. Проверьте связь.'));
+      .catch(() => toast(t('Не удалось сохранить подборку в кабинете. Проверьте связь.')));
   }
 
   function toggleFav(id, btn) {
@@ -108,11 +109,11 @@
     syncFavs();
     if (btn) {
       btn.setAttribute('aria-pressed', on);
-      btn.setAttribute('aria-label', (on ? 'Убрать из сохранённого: ' : 'Сохранить: ') + state.byId.get(id).title);
+      btn.setAttribute('aria-label', (on ? t('Убрать из сохранённого: ') : t('Сохранить: ')) + state.byId.get(id).title);
       if (on && !reduceMotion) { btn.classList.remove('pop-anim'); void btn.offsetWidth; btn.classList.add('pop-anim'); }
     }
     renderFavUI();
-    if (on && state.favs.size === 1 && !state.user) toast(CFG.static ? 'Сохранено в этом браузере. Подборка попадёт в сообщение нам.' : 'Сохранено. Войдите в кабинет, чтобы подборка осталась с вами.');
+    if (on && state.favs.size === 1 && !state.user) toast(CFG.static ? t('Сохранено в этом браузере. Подборка попадёт в сообщение нам.') : t('Сохранено. Войдите в кабинет, чтобы подборка осталась с вами.'));
   }
 
   function renderFavUI() {
@@ -139,7 +140,7 @@
       : icon(p.icon);
     return `<article class="card">
       <div class="tile t${(p.tone || 0) % 4}">${media}${p.tag ? `<span class="card-tag">${esc(p.tag)}</span>` : ''}</div>
-      <button class="fav" type="button" data-id="${esc(p.id)}" aria-pressed="${on}" aria-label="${on ? 'Убрать из сохранённого: ' : 'Сохранить: '}${esc(p.title)}">${HEART}</button>
+      <button class="fav" type="button" data-id="${esc(p.id)}" aria-pressed="${on}" aria-label="${on ? t('Убрать из сохранённого: ') : t('Сохранить: ')}${esc(p.title)}">${HEART}</button>
       <div class="card-b"><span class="card-cat">${esc(cat ? cat.title : '')}</span><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p></div>
     </article>`;
   }
@@ -152,7 +153,7 @@
   function updateCatBar() {
     const c = state.cats.find((x) => x.id === state.cat);
     const t = $('#catBarTitle');
-    if (t) t.textContent = c ? c.title : (state.cat.includes('+') ? 'Мебель для дома и офиса' : 'Каталог');
+    if (t) t.textContent = c ? c.title : (state.cat.includes('+') ? t('Мебель для дома и офиса') : t('Каталог'));
   }
   function openCat(push = true) {
     if (!isMob()) return;
@@ -202,7 +203,7 @@
     const items = state.cat === 'all' ? state.products : state.products.filter((p) => group.includes(p.cat));
     $('#gridH').hidden = !(fAll.length && items.length);
     $('#grid').hidden = !!fAll.length && !items.length;
-    $('#grid').innerHTML = items.length ? items.map(cardHTML).join('') : '<p class="empty">В этой категории пока пусто.</p>';
+    $('#grid').innerHTML = items.length ? items.map(cardHTML).join('') : `<p class="empty">${t('В этой категории пока пусто.')}</p>`;
     updateCatBar();
   }
 
@@ -227,14 +228,14 @@
     $('#chain').dataset.mode = mode;
     $('.bar').dataset.mode = mode;
     $$('.seg button').forEach((b) => b.setAttribute('aria-selected', b.dataset.mode === mode));
-    $('#cargoTitle').textContent = mode === 'kopir' ? 'Карго' : 'Логистика';
-    $('#cargoSub').textContent = mode === 'kopir' ? 'платит клиент' : 'несколько звеньев';
+    $('#cargoTitle').textContent = mode === 'kopir' ? t('Карго') : t('Логистика');
+    $('#cargoSub').textContent = mode === 'kopir' ? t('платит клиент') : t('несколько звеньев');
     $('#barCap').innerHTML = mode === 'kopir'
-      ? 'Вы платите <b>цену завода</b>, доставку карго и сопровождение по выбранному формату. Все цены видны.'
-      : 'Вы платите в среднем на <b>20–30% больше</b> цены завода.';
+      ? t('Вы платите <b>цену завода</b>, доставку карго и сопровождение по выбранному формату. Все цены видны.')
+      : t('Вы платите в среднем на <b>20–30% больше</b> цены завода.');
     const ul = $('#four');
     ul.classList.toggle('is-kopir', mode === 'kopir');
-    ul.innerHTML = FOUR[mode].map(([h, t]) => `<li><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('');
+    ul.innerHTML = FOUR[mode].map(([h, d]) => `<li><h3>${esc(t(h))}</h3><p>${esc(t(d))}</p></li>`).join('');
   }
 
   /* ---------------------------------------------------------------- эффекты страницы */
@@ -303,25 +304,25 @@
     $('#resRepair').textContent = rng(repair[0], repair[1]);
     $('#rowRepair').hidden = !withRepair;
     $('#resTotal').textContent = rng(total[0], total[1]);
-    state.calcText = `Предварительный расчёт на сайте: ${area} м², товары из Китая ${rng(goods[0], goods[1])}`
-      + (withRepair ? `, ремонт партнёрами ${rng(repair[0], repair[1])}, итого ${rng(total[0], total[1])}.` : '.');
+    state.calcText = t('{head}: {area} м², товары из Китая {goods}', { head: t('Предварительный расчёт на сайте'), area, goods: rng(goods[0], goods[1]) })
+      + (withRepair ? t(', ремонт партнёрами {repair}, итого {total}.', { repair: rng(repair[0], repair[1]), total: rng(total[0], total[1]) }) : '.');
   }
 
   /* ---------------------------------------------------------------- заявка */
   function renderLeadItems() {
     const box = $('#leadItems');
     if (!state.favs.size) {
-      box.innerHTML = '<p class="lead-hint">Сохраняйте позиции в каталоге: они приложатся к заявке.</p>';
+      box.innerHTML = `<p class="lead-hint">${t('Сохраняйте позиции в каталоге: они приложатся к заявке.')}</p>`;
     } else {
       box.innerHTML = [...state.favs].map((id) => {
         const p = state.byId.get(id);
-        return p ? `<span class="lead-chip">${esc(p.title)}<button type="button" data-unsave="${esc(id)}" aria-label="Убрать: ${esc(p.title)}">×</button></span>` : '';
+        return p ? `<span class="lead-chip">${esc(p.title)}<button type="button" data-unsave="${esc(id)}" aria-label="${t('Убрать: ')}${esc(p.title)}">×</button></span>` : '';
       }).join('');
     }
     const acc = $('#leadAcc');
     acc.innerHTML = state.user
-      ? `Заявка сохранится в вашем кабинете: <button type="button" data-open="leads">открыть заявки</button>.`
-      : `Хотите следить за заявкой и хранить подборку? <button type="button" data-open="account">Создайте кабинет</button> до или после отправки.`;
+      ? t('Заявка сохранится в вашем кабинете: <button type="button" data-open="leads">открыть заявки</button>.')
+      : t('Хотите следить за заявкой и хранить подборку? <button type="button" data-open="account">Создайте кабинет</button> до или после отправки.');
     renderStaticLead();
   }
 
@@ -329,10 +330,10 @@
   // Текст сообщения собирается из сохранённых товаров, выбранного формата и расчёта
   function leadMessage() {
     const titles = [...state.favs].map((id) => (state.byId.get(id) || {}).title).filter(Boolean);
-    const lines = ['Здравствуйте! Хочу обсудить комплектацию ремонта из Китая (сайт KÖPIR GROUP).'];
+    const lines = [t('Здравствуйте! Хочу обсудить комплектацию ремонта из Китая (сайт KÖPIR GROUP).')];
     const fmt = $('#fFormat').value;
-    if (fmt && fmt !== 'unknown') lines.push('Формат: ' + FORMATS[fmt] + '.');
-    if (titles.length) lines.push('Интересуют товары: ' + titles.join(', ') + '.');
+    if (fmt && fmt !== 'unknown') lines.push(t('Формат: ') + FORMATS[fmt] + '.');
+    if (titles.length) lines.push(t('Интересуют товары: ') + titles.join(', ') + '.');
     const extra = $('#fComment').value.trim();
     if (extra) lines.push(extra);
     return lines.join('\n');
@@ -342,18 +343,18 @@
     if (!CFG.static) return;
     const msg = leadMessage();
     const a = [];
-    if (CFG.whatsapp) a.push(`<a class="btn btn-primary" href="https://wa.me/${esc(CFG.whatsapp)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Написать в WhatsApp</a>`);
-    if (CFG.telegram) a.push(`<a class="btn btn-primary" href="https://t.me/${esc(CFG.telegram)}" target="_blank" rel="noopener">Написать в Telegram</a>`);
-    if (CFG.phone) a.push(`<a class="btn btn-line" href="tel:${esc(CFG.phone.replace(/[^\d+]/g, ''))}">Позвонить</a>`);
-    if (CFG.email) a.push(`<a class="btn btn-line" href="mailto:${esc(CFG.email)}?subject=${encodeURIComponent('Заявка с сайта KÖPIR GROUP')}&body=${encodeURIComponent(msg)}">Написать на email</a>`);
-    $('#staticActions').innerHTML = a.join('') || '<p class="static-empty">Контакты скоро появятся на этой странице.</p>';
+    if (CFG.whatsapp) a.push(`<a class="btn btn-primary" href="https://wa.me/${esc(CFG.whatsapp)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${t('Написать в WhatsApp')}</a>`);
+    if (CFG.telegram) a.push(`<a class="btn btn-primary" href="https://t.me/${esc(CFG.telegram)}" target="_blank" rel="noopener">${t('Написать в Telegram')}</a>`);
+    if (CFG.phone) a.push(`<a class="btn btn-line" href="tel:${esc(CFG.phone.replace(/[^\d+]/g, ''))}">${t('Позвонить')}</a>`);
+    if (CFG.email) a.push(`<a class="btn btn-line" href="mailto:${esc(CFG.email)}?subject=${encodeURIComponent(t('Заявка с сайта KÖPIR GROUP'))}&body=${encodeURIComponent(msg)}">${t('Написать на email')}</a>`);
+    $('#staticActions').innerHTML = a.join('') || `<p class="static-empty">${t('Контакты скоро появятся на этой странице.')}</p>`;
   }
 
   async function copyMessage() {
     const msg = leadMessage();
     try {
       await navigator.clipboard.writeText(msg);
-      toast('Текст сообщения скопирован. Вставьте его в мессенджер.');
+      toast(t('Текст сообщения скопирован. Вставьте его в мессенджер.'));
     } catch {
       const t = document.createElement('textarea');
       t.value = msg; t.style.position = 'fixed'; t.style.opacity = '0';
@@ -361,7 +362,7 @@
       let ok = false;
       try { ok = document.execCommand('copy'); } catch { /* ничего */ }
       t.remove();
-      toast(ok ? 'Текст сообщения скопирован. Вставьте его в мессенджер.' : 'Не удалось скопировать. Выделите текст вручную.');
+      toast(ok ? t('Текст сообщения скопирован. Вставьте его в мессенджер.') : t('Не удалось скопировать. Выделите текст вручную.'));
     }
   }
 
@@ -378,14 +379,14 @@
     const f = ev.target;
     const name = f.name.value.trim();
     const phone = f.phone.value.trim();
-    if (!name) return showErr('Укажите, как к вам обращаться.', f.name);
-    if (phone.replace(/\D/g, '').length < 10) return showErr('Проверьте номер телефона: нужно минимум 10 цифр.', f.phone);
-    if (f.area.value.trim() && !/^\d{1,5}([.,]\d{1,2})?$/.test(f.area.value.trim())) return showErr('Площадь укажите числом, например 85.', f.area);
-    if (!$('#fConsent').checked) return showErr('Подтвердите согласие на обработку данных, чтобы отправить заявку.', $('#fConsent'));
+    if (!name) return showErr(t('Укажите, как к вам обращаться.'), f.name);
+    if (phone.replace(/\D/g, '').length < 10) return showErr(t('Проверьте номер телефона: нужно минимум 10 цифр.'), f.phone);
+    if (f.area.value.trim() && !/^\d{1,5}([.,]\d{1,2})?$/.test(f.area.value.trim())) return showErr(t('Площадь укажите числом, например 85.'), f.area);
+    if (!$('#fConsent').checked) return showErr(t('Подтвердите согласие на обработку данных, чтобы отправить заявку.'), $('#fConsent'));
     showErr('');
     const btn = $('#sendBtn');
     btn.disabled = true;
-    btn.textContent = 'Отправляем…';
+    btn.textContent = t('Отправляем…');
     try {
       const res = await api('/api/leads', {
         method: 'POST',
@@ -404,24 +405,24 @@
       showErr(e.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Отправить заявку';
+      btn.textContent = t('Отправить заявку');
     }
   }
 
   function showDone(id, name, phone, contact) {
-    const via = { whatsapp: 'в WhatsApp', telegram: 'в Telegram', call: 'по телефону' }[contact] || '';
+    const via = { whatsapp: t('в WhatsApp'), telegram: t('в Telegram'), call: t('по телефону') }[contact] || '';
     $('#leadForm').hidden = true;
     const d = $('#leadDone');
     d.hidden = false;
     d.innerHTML = `
       <div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <h3 class="big">Заявка №${esc(id || '')} принята</h3>
-      <p>${esc(name)}, мы свяжемся с вами ${esc(via)} по номеру ${esc(phone)}. Товары из подборки уже в заявке.</p>
+      <h3 class="big">${t('Заявка №{id} принята', { id: esc(id || '') })}</h3>
+      <p>${t('{name}, мы свяжемся с вами {via} по номеру {phone}. Товары из подборки уже в заявке.', { name: esc(name), via: esc(via), phone: esc(phone) })}</p>
       <div class="row">
         ${state.user
-          ? '<button class="btn btn-primary" type="button" data-open="leads">Открыть мои заявки</button>'
-          : `<button class="btn btn-primary" type="button" data-open="account" data-prefill-name="${esc(name)}" data-prefill-phone="${esc(phone)}">Создать кабинет и следить за заявкой</button>`}
-        <button class="btn btn-line" type="button" id="againBtn">Отправить ещё одну</button>
+          ? `<button class="btn btn-primary" type="button" data-open="leads">${t('Открыть мои заявки')}</button>`
+          : `<button class="btn btn-primary" type="button" data-open="account" data-prefill-name="${esc(name)}" data-prefill-phone="${esc(phone)}">${t('Создать кабинет и следить за заявкой')}</button>`}
+        <button class="btn btn-line" type="button" id="againBtn">${t('Отправить ещё одну')}</button>
       </div>`;
     d.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   }
@@ -463,8 +464,8 @@
   function savedHTML() {
     const ids = [...state.favs].filter((id) => state.byId.has(id));
     if (!ids.length) {
-      return `<div class="empty-box"><b>Пока ничего не сохранено</b>Нажмите сердечко на карточке товара, и он появится здесь.</div>
-        <a class="btn btn-line btn-wide" href="#catalog" data-close>Перейти в каталог</a>`;
+      return `<div class="empty-box"><b>${t('Пока ничего не сохранено')}</b>${t('Нажмите сердечко на карточке товара, и он появится здесь.')}</div>
+        <a class="btn btn-line btn-wide" href="#catalog" data-close>${t('Перейти в каталог')}</a>`;
     }
     const list = ids.map((id) => {
       const p = state.byId.get(id);
@@ -472,31 +473,31 @@
       return `<li class="saved-item">
         <div class="tile t${(p.tone || 0) % 4}">${p.image ? `<img class="${(p.coll === 'modern' || p.coll === 'furn') ? 'mod' : ''}" src="${esc(p.image)}" alt="">` : icon(p.icon)}</div>
         <div><small>${esc(cat ? cat.title : (p.styleTitle || ''))}</small><h4>${esc(p.title)}</h4></div>
-        <button class="x" type="button" data-unsave="${esc(id)}" aria-label="Убрать: ${esc(p.title)}">×</button>
+        <button class="x" type="button" data-unsave="${esc(id)}" aria-label="${t('Убрать: ')}${esc(p.title)}">×</button>
       </li>`;
     }).join('');
-    const nudge = state.user ? '' : `<div class="nudge">Подборка хранится только в этом браузере. Войдите в кабинет, чтобы она осталась с вами на любом устройстве.
-      <br><button class="btn btn-sm btn-primary" type="button" data-tab-go="account">Войти или создать кабинет</button></div>`;
+    const nudge = state.user ? '' : `<div class="nudge">${t('Подборка хранится только в этом браузере. Войдите в кабинет, чтобы она осталась с вами на любом устройстве.')}
+      <br><button class="btn btn-sm btn-primary" type="button" data-tab-go="account">${t('Войти или создать кабинет')}</button></div>`;
     return `<ul class="saved-list">${list}</ul>
-      <a class="btn btn-primary btn-wide" href="#lead" data-close>Отправить подборку в заявку</a>${nudge}`;
+      <a class="btn btn-primary btn-wide" href="#lead" data-close>${t('Отправить подборку в заявку')}</a>${nudge}`;
   }
 
   function leadsHTML() {
     if (!state.user) {
-      return `<div class="empty-box"><b>Заявки появятся здесь</b>Войдите в кабинет, чтобы следить за статусом ваших заявок.</div>
-        <button class="btn btn-primary btn-wide" type="button" data-tab-go="account">Войти или создать кабинет</button>`;
+      return `<div class="empty-box"><b>${t('Заявки появятся здесь')}</b>${t('Войдите в кабинет, чтобы следить за статусом ваших заявок.')}</div>
+        <button class="btn btn-primary btn-wide" type="button" data-tab-go="account">${t('Войти или создать кабинет')}</button>`;
     }
     if (!state.leads.length) {
-      return `<div class="empty-box"><b>Заявок пока нет</b>Отправьте заявку, и мы покажем её статус здесь.</div>
-        <a class="btn btn-primary btn-wide" href="#lead" data-close>Оставить заявку</a>`;
+      return `<div class="empty-box"><b>${t('Заявок пока нет')}</b>${t('Отправьте заявку, и мы покажем её статус здесь.')}</div>
+        <a class="btn btn-primary btn-wide" href="#lead" data-close>${t('Оставить заявку')}</a>`;
     }
     return state.leads.map((l) => {
       const [label, cls] = STATUS[l.status] || STATUS.new;
       const titles = l.items.map((id) => (state.byId.get(id) || {}).title).filter(Boolean);
       return `<article class="lead-li">
-        <header><div><strong>Заявка №${l.id}</strong><small>${esc(fmtDate(l.created))}</small></div><span class="st ${cls}">${label}</span></header>
+        <header><div><strong>${t('Заявка №')}${l.id}</strong><small>${esc(fmtDate(l.created))}</small></div><span class="st ${cls}">${label}</span></header>
         <small>${esc(FORMATS[l.format] || '')} · ${esc(BUDGETS[l.budget] || '')}${l.area ? ' · ' + esc(l.area) + ' м²' : ''}</small>
-        ${titles.length ? `<p>Товары: ${esc(titles.join(', '))}</p>` : ''}
+        ${titles.length ? `<p>${t('Товары: ')}${esc(titles.join(', '))}</p>` : ''}
         ${l.comment ? `<p>«${esc(l.comment.length > 160 ? l.comment.slice(0, 157) + '…' : l.comment)}»</p>` : ''}
       </article>`;
     }).join('');
@@ -506,30 +507,30 @@
     if (state.user) {
       const u = state.user;
       return `<div class="profile"><dl>
-        <div><dt>Имя</dt><dd>${esc(u.name)}</dd></div>
+        <div><dt>${t('Имя')}</dt><dd>${esc(u.name)}</dd></div>
         <div><dt>Email</dt><dd>${esc(u.email)}</dd></div>
-        ${u.phone ? `<div><dt>Телефон</dt><dd>${esc(u.phone)}</dd></div>` : ''}
+        ${u.phone ? `<div><dt>${t('Телефон')}</dt><dd>${esc(u.phone)}</dd></div>` : ''}
       </dl></div>
-      <button class="btn btn-line btn-wide" type="button" id="logoutBtn">Выйти из кабинета</button>`;
+      <button class="btn btn-line btn-wide" type="button" id="logoutBtn">${t('Выйти из кабинета')}</button>`;
     }
     const reg = state.authMode === 'register';
     return `<form class="auth" id="authForm" novalidate>
-      <h3>${reg ? 'Создайте кабинет' : 'Вход в кабинет'}</h3>
-      <p>${reg ? 'Хранит подборку товаров и историю заявок. Всё, что вы уже сохранили, перенесём.' : 'Войдите, чтобы увидеть сохранённые товары и заявки.'}</p>
-      ${reg ? '<div class="f"><label for="aName">Имя</label><input id="aName" name="name" type="text" autocomplete="name" maxlength="80" required></div>' : ''}
+      <h3>${reg ? t('Создайте кабинет') : t('Вход в кабинет')}</h3>
+      <p>${reg ? t('Хранит подборку товаров и историю заявок. Всё, что вы уже сохранили, перенесём.') : t('Войдите, чтобы увидеть сохранённые товары и заявки.')}</p>
+      ${reg ? `<div class="f"><label for="aName">${t('Имя')}</label><input id="aName" name="name" type="text" autocomplete="name" maxlength="80" required></div>` : ''}
       <div class="f"><label for="aEmail">Email</label><input id="aEmail" name="email" type="text" inputmode="email" autocomplete="email" maxlength="120" required></div>
-      ${reg ? '<div class="f"><label for="aPhone">Телефон <i>(по желанию)</i></label><input id="aPhone" name="phone" type="tel" autocomplete="tel" maxlength="30"></div>' : ''}
-      <div class="f"><label for="aPass">Пароль${reg ? ' <i>(от 8 символов)</i>' : ''}</label><input id="aPass" name="password" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" maxlength="200" required></div>
+      ${reg ? `<div class="f"><label for="aPhone">${t('Телефон')} <i>${t('(по желанию)')}</i></label><input id="aPhone" name="phone" type="tel" autocomplete="tel" maxlength="30"></div>` : ''}
+      <div class="f"><label for="aPass">${t('Пароль')}${reg ? ` <i>${t('(от 8 символов)')}</i>` : ''}</label><input id="aPass" name="password" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" maxlength="200" required></div>
       <p class="form-err" id="authErr" role="alert" hidden></p>
-      <button class="btn btn-primary btn-wide" type="submit">${reg ? 'Создать кабинет' : 'Войти'}</button>
-      <p class="switch">${reg ? 'Уже есть кабинет?' : 'Первый раз у нас?'} <button type="button" id="authSwitch">${reg ? 'Войти' : 'Создать кабинет'}</button></p>
+      <button class="btn btn-primary btn-wide" type="submit">${reg ? t('Создать кабинет') : t('Войти')}</button>
+      <p class="switch">${reg ? t('Уже есть кабинет?') : t('Первый раз у нас?')} <button type="button" id="authSwitch">${reg ? t('Войти') : t('Создать кабинет')}</button></p>
     </form>`;
   }
 
   function renderDrawer(background) {
     $$('#drawerTabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === state.tab));
-    $('#tabAccount').textContent = state.user ? 'Профиль' : 'Вход';
-    $('#drawerTitle').textContent = CFG.static ? 'Сохранённое' : state.user ? `Здравствуйте, ${state.user.name.split(' ')[0]}` : 'Личный кабинет';
+    $('#tabAccount').textContent = state.user ? t('Профиль') : t('Вход');
+    $('#drawerTitle').textContent = CFG.static ? t('Сохранённое') : state.user ? t('Здравствуйте, {name}', { name: state.user.name.split(' ')[0] }) : t('Личный кабинет');
     const body = $('#drawerBody');
     // фоновое обновление (например, из избранного) не должно стирать то, что человек печатает в форме
     if (background && state.tab === 'account' && !state.user && body.querySelector('#authForm') && body.contains(document.activeElement)) return;
@@ -547,7 +548,7 @@
   }
 
   function renderUser() {
-    $('#cabLabel').textContent = state.user ? state.user.name.split(' ')[0] : 'Войти';
+    $('#cabLabel').textContent = state.user ? state.user.name.split(' ')[0] : t('Войти');
     if (state.user) {  // вошедшему клиенту не нужно вводить имя и телефон заново
       const n = $('#fName'), p = $('#fPhone');
       if (!n.value) n.value = state.user.name;
@@ -573,7 +574,7 @@
       renderUser();
       renderFavUI();
       renderDrawer();
-      toast(reg ? 'Кабинет создан. Подборка сохранена.' : 'Вы вошли в кабинет.');
+      toast(reg ? t('Кабинет создан. Подборка сохранена.') : t('Вы вошли в кабинет.'));
     } catch (e) {
       err.textContent = e.message;
       err.hidden = false;
@@ -587,7 +588,7 @@
     store.del('koper_favs');
     state.tab = 'saved';
     renderUser(); renderCatalog(); renderFavUI(); renderDrawer();
-    toast('Вы вышли из кабинета.');
+    toast(t('Вы вышли из кабинета.'));
   }
 
   function applyMe(me, fromAuth) {
@@ -616,7 +617,7 @@
     if (CFG.email) items.push(`<li><a href="mailto:${esc(CFG.email)}">${esc(CFG.email)}</a></li>`);
     const html = items.join('');
     $('#contactsTop').innerHTML = html;
-    $('#contactsFoot').innerHTML = html || (CFG.city ? `<li>${esc(CFG.city)}, Казахстан</li>` : '');
+    $('#contactsFoot').innerHTML = html || (CFG.city ? `<li>${esc(CFG.city)}, ${t('Казахстан')}</li>` : '');
     if (CFG.city) $('#fCity').value = CFG.city;
   }
 
@@ -685,13 +686,13 @@
     $('#withRepair').addEventListener('change', calc);
     $('#calcSend').addEventListener('click', () => {
       const c = $('#fComment');
-      const lines = c.value.split('\n').filter((l) => !l.startsWith('Предварительный расчёт на сайте'));
+      const lines = c.value.split('\n').filter((l) => !l.startsWith(t('Предварительный расчёт на сайте')));
       c.value = [state.calcText, ...lines].join('\n').trim();
       const a = $('#fArea');
       if (!a.value) a.value = $('#area').value;
       renderStaticLead();
       $('#lead').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-      toast(CFG.static ? 'Расчёт добавлен в текст сообщения.' : 'Расчёт добавлен в заявку.');
+      toast(CFG.static ? t('Расчёт добавлен в текст сообщения.') : t('Расчёт добавлен в заявку.'));
     });
 
     // форматы
@@ -699,7 +700,7 @@
       $('#fFormat').value = b.dataset.format;
       renderStaticLead();
       $('#lead').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-      toast('Формат выбран: ' + FORMATS[b.dataset.format] + '.');
+      toast(t('Формат выбран: {f}.', { f: FORMATS[b.dataset.format] }));
     }));
 
     // заявка
@@ -772,9 +773,9 @@
   const doorState = { style: 'all', coll: 'modern', list: [], lb: -1 };
 
   function loadDoors(data) {
-    state.doorStyles = data.styles || [];
+    state.doorStyles = (data.styles || []).map((x) => ({ ...x, title: t(x.title) }));
     state.doors = (data.items || []).map((d) => ({
-      ...d, cat: 'door', icon: 'door', tone: 0, desc: '',
+      ...d, title: tTitle(d.title), cat: 'door', icon: 'door', tone: 0, desc: '',
       styleTitle: (state.doorStyles.find((s) => s.id === d.style) || {}).title || '',
     }));
     state.doors.forEach((d) => state.byId.set(d.id, d));
@@ -783,16 +784,17 @@
 
   /* современные двери: цвета и тип полотна */
   const modState = { color: 'all', type: 'all', shown: 0, key: '' };
-  const TYPE_ONE = { flat: 'Гладкая', panel: 'С филёнкой', glass: 'Со стеклом' };
+  const TYPE_ONE = { flat: t('Гладкая'), panel: t('С филёнкой'), glass: t('Со стеклом') };
   const plural = (n, a, b, c) => { const m = n % 100, k = n % 10; return (m > 10 && m < 15) ? c : k === 1 ? a : (k > 1 && k < 5) ? b : c; };
 
   function loadModern(m) {
     if (!m || !m.items || !m.items.length) return;
-    const ct = Object.fromEntries(m.colors.map((c) => [c.id, c]));
+    const colors = m.colors.map((c) => ({ ...c, title: t(c.title) }));
+    const ct = Object.fromEntries(colors.map((c) => [c.id, c]));
     state.modern = {
-      colors: m.colors, types: m.types, byColor: ct,
+      colors, types: m.types.map((x) => ({ ...x, title: t(x.title) })), byColor: ct,
       items: m.items.map((d) => ({
-        ...d, cat: 'door', icon: 'door', tone: 0, desc: '', coll: 'modern',
+        ...d, title: tTitle(d.title), cat: 'door', icon: 'door', tone: 0, desc: '', coll: 'modern',
         styleTitle: `${ct[d.color].title} · ${TYPE_ONE[d.type] || ''}`,
       })),
     };
@@ -806,7 +808,7 @@
     const inColor = (d) => modState.color === 'all' || d.color === modState.color;
     // цвета: числа учитывают выбранный тип; пустые затемняются
     const nType = m.items.filter(inType);
-    const sw = [{ id: 'all', title: 'Все', count: nType.length }, ...m.colors.map((c) => ({ ...c, count: nType.filter((d) => d.color === c.id).length }))];
+    const sw = [{ id: 'all', title: t('Все'), count: nType.length }, ...m.colors.map((c) => ({ ...c, count: nType.filter((d) => d.color === c.id).length }))];
     $('#swatches').innerHTML = sw.map((c) => {
       const off = !c.count && c.id !== modState.color;
       return `<button class="sw${off ? ' off' : ''}" type="button" role="radio" aria-checked="${c.id === modState.color}" data-color="${esc(c.id)}"${off ? ' disabled' : ''} title="${esc(c.title)}: ${c.count}" aria-label="${esc(c.title)}, ${c.count}">
@@ -814,7 +816,7 @@
     }).join('');
     // типы: числа учитывают выбранный цвет
     const nColor = m.items.filter(inColor);
-    const ty = [{ id: 'all', title: 'Все', count: nColor.length }, ...m.types.map((t) => ({ ...t, count: nColor.filter((d) => d.type === t.id).length }))];
+    const ty = [{ id: 'all', title: t('Все'), count: nColor.length }, ...m.types.map((t) => ({ ...t, count: nColor.filter((d) => d.type === t.id).length }))];
     $('#typeChips').innerHTML = ty.map((t) => {
       const off = !t.count && t.id !== modState.type;
       return `<button class="chip${off ? ' off' : ''}" type="button" role="radio" aria-checked="${t.id === modState.type}" data-type="${esc(t.id)}"${off ? ' disabled' : ''}>${esc(t.title)}<span>${t.count}</span></button>`;
@@ -825,20 +827,20 @@
     const lim = modState.shown || PAGE();
     doorState.list = list;   // порядок показа = порядок листания в лайтбоксе
     const col = modState.color === 'all' ? '' : ` · ${m.byColor[modState.color].title}`;
-    $('#mfInfo').innerHTML = `<b>${list.length}</b> ${plural(list.length, 'модель', 'модели', 'моделей')}${esc(col)}`;
+    $('#mfInfo').innerHTML = `<b>${list.length}</b> ${t(plural(list.length, 'модель', 'модели', 'моделей'))}${esc(col)}`;
     $('#mfReset').hidden = modState.color === 'all' && modState.type === 'all';
     $('#modernGrid').innerHTML = list.length ? list.slice(0, lim).map((d, i) => {
       const on = state.favs.has(d.id);
       const hex = m.byColor[d.color].hex;
       return `<figure class="mcard">
-        <button class="mopen" type="button" data-i="${i}" aria-label="Открыть фото: ${esc(d.title)}"><span class="mtile"><img src="${esc(d.image)}" width="${d.w}" height="${d.h}" loading="lazy" alt="${esc(d.title)}"></span></button>
-        <button class="fav" type="button" data-id="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? 'Убрать из сохранённого: ' : 'Сохранить: '}${esc(d.title)}">${HEART}</button>
+        <button class="mopen" type="button" data-i="${i}" aria-label="${t('Открыть фото: ')}${esc(d.title)}"><span class="mtile"><img src="${esc(d.image)}" width="${d.w}" height="${d.h}" loading="lazy" alt="${esc(d.title)}"></span></button>
+        <button class="fav" type="button" data-id="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? t('Убрать из сохранённого: ') : t('Сохранить: ')}${esc(d.title)}">${HEART}</button>
         <figcaption><b>${esc(d.code)}</b><span><i class="dot" style="--c:${hex}"></i>${esc(d.styleTitle)}</span></figcaption>
       </figure>`;
-    }).join('') : '<p class="empty">Для этого сочетания моделей пока нет. Сбросьте один из фильтров.</p>';
+    }).join('') : `<p class="empty">${t('Для этого сочетания моделей пока нет. Сбросьте один из фильтров.')}</p>`;
     const leftM = list.length - lim;
     $('#modMore').hidden = leftM <= 0;
-    $('#modMore').textContent = `Показать ещё ${Math.min(leftM, PAGE())} из ${leftM}`;
+    $('#modMore').textContent = t('Показать ещё {n} из {m}', { n: Math.min(leftM, PAGE()), m: leftM });
   }
 
   function renderDoorsPane() {
@@ -857,7 +859,7 @@
   function renderDoors() {
     const box = $('#doorGrid');
     if (!box || !state.doors || !state.doors.length) return;
-    const all = [{ id: 'all', title: 'Все стили', count: state.doors.length }, ...state.doorStyles];
+    const all = [{ id: 'all', title: t('Все стили'), count: state.doors.length }, ...state.doorStyles];
     $('#doorChips').innerHTML = all.map((c) =>
       `<button class="chip" type="button" role="tab" aria-selected="${c.id === doorState.style}" data-style="${esc(c.id)}">${esc(c.title)}<span>${c.count}</span></button>`).join('');
     const styles = doorState.style === 'all' ? state.doorStyles : state.doorStyles.filter((s) => s.id === doorState.style);
@@ -869,9 +871,9 @@
         doorState.list.push(d);
         const on = state.favs.has(d.id);
         return `<figure class="dcard fit-${esc(d.fit || 'cover')}">
-          <button class="dopen" type="button" data-i="${i}" aria-label="Открыть фото: ${esc(d.title)}"><img src="${esc(d.image)}" width="${d.w}" height="${d.h}" loading="lazy" alt="${esc(d.title)}"></button>
+          <button class="dopen" type="button" data-i="${i}" aria-label="${t('Открыть фото: ')}${esc(d.title)}"><img src="${esc(d.image)}" width="${d.w}" height="${d.h}" loading="lazy" alt="${esc(d.title)}"></button>
           <figcaption><b>${esc(d.code)}</b><span>${esc(d.styleTitle)}</span></figcaption>
-          <button class="fav" type="button" data-id="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? 'Убрать из сохранённого: ' : 'Сохранить: '}${esc(d.title)}">${HEART}</button>
+          <button class="fav" type="button" data-id="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? t('Убрать из сохранённого: ') : t('Сохранить: ')}${esc(d.title)}">${HEART}</button>
         </figure>`;
       }).join('');
       if (isMob() && doorState.style === 'all') {
@@ -896,18 +898,18 @@
     $('#lbStyle').textContent = d.styleTitle;
     const th = $('#lbThumbs');
     th.hidden = shots.length < 2;
-    th.innerHTML = shots.length < 2 ? '' : shots.map((u, i) => `<button type="button" class="lb-th${i === lbShot ? ' on' : ''}" data-s="${i}" aria-label="Фото ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('');
+    th.innerHTML = shots.length < 2 ? '' : shots.map((u, i) => `<button type="button" class="lb-th${i === lbShot ? ' on' : ''}" data-s="${i}" aria-label="${t('Фото {n}', { n: i + 1 })}"><img src="${esc(u)}" alt=""></button>`).join('');
     const sp = $('#lbSpecs');
     const rows = [];
-    if (d.dims) rows.push(['Размер', d.dims]);
-    (d.sizes || []).forEach((t) => rows.push(['Кровать', t]));
-    if (d.mat) rows.push(['Материалы', d.mat]);
+    if (d.dims) rows.push([t('Размер'), d.dims]);
+    (d.sizes || []).forEach((v) => rows.push([t('Кровать'), v]));
+    if (d.mat) rows.push([t('Материалы'), d.mat]);
     sp.hidden = !rows.length;
     sp.innerHTML = rows.map(([k, v]) => `<li><span>${esc(k)}</span>${esc(v)}</li>`).join('');
     const on = state.favs.has(d.id);
     const b = $('#lbFav');
     b.setAttribute('aria-pressed', on);
-    b.textContent = on ? 'Сохранено ✓' : 'Сохранить';
+    b.textContent = on ? t('Сохранено ✓') : t('Сохранить');
   }
   function openLb(i) {
     doorState.lb = i;
@@ -1026,10 +1028,11 @@
 
   function loadFurn(data) {
     if (!data || !data.items || !data.items.length) return;
-    const gt = Object.fromEntries(data.groups.map((g) => [g.id, g.title]));
+    const groups = data.groups.map((g) => ({ ...g, title: t(g.title) }));
+    const gt = Object.fromEntries(groups.map((g) => [g.id, g.title]));
     state.furn = {
-      groups: data.groups,
-      items: data.items.map((d) => ({ ...d, cat: 'furn', icon: 'sofa', tone: 0, desc: '', coll: 'furn', styleTitle: gt[d.group] || '' })),
+      groups,
+      items: data.items.map((d) => ({ ...d, title: tTitle(d.title), dims: tSpec(d.dims), mat: tSpec(d.mat), sizes: (d.sizes || []).map(tSpec), cat: 'furn', icon: 'sofa', tone: 0, desc: '', coll: 'furn', styleTitle: gt[d.group] || '' })),
     };
     state.furn.items.forEach((d) => state.byId.set(d.id, d));
   }
@@ -1038,7 +1041,7 @@
     const key = cats.join('+');
     if (furnState.key !== key) { furnState.key = key; furnState.group = 'all'; furnState.shown = PAGE(); }
     const gs = state.furn.groups.filter((g) => cats.includes(g.cat));
-    const chips = [{ id: 'all', title: 'Все', count: all.length }, ...gs.map((g) => ({ ...g, count: all.filter((d) => d.group === g.id).length }))];
+    const chips = [{ id: 'all', title: t('Все'), count: all.length }, ...gs.map((g) => ({ ...g, count: all.filter((d) => d.group === g.id).length }))];
     $('#fChips').innerHTML = gs.length > 1 ? chips.map((c) => `<button class="chip" type="button" role="tab" aria-selected="${c.id === furnState.group}" data-group="${esc(c.id)}">${esc(c.title)}<span>${c.count}</span></button>`).join('') : '';
     $('#fChips').hidden = gs.length <= 1;
     const list = furnState.group === 'all' ? all : all.filter((d) => d.group === furnState.group);
@@ -1047,26 +1050,28 @@
       const on = state.favs.has(d.id);
       const more = d.images && d.images.length > 1 ? `<i class="fcount">+${d.images.length - 1}</i>` : '';
       return `<figure class="fcard">
-        <button class="fopen" type="button" data-i="${i}" aria-label="Открыть фото: ${esc(d.title)}"><span class="ftile${d.cut ? '' : ' scene'}"><img src="${esc(d.image)}" width="${d.w}" height="${d.h}" loading="lazy" alt="${esc(d.title)}">${more}</span></button>
-        <button class="fav" type="button" data-id="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? 'Убрать из сохранённого: ' : 'Сохранить: '}${esc(d.title)}">${HEART}</button>
+        <button class="fopen" type="button" data-i="${i}" aria-label="${t('Открыть фото: ')}${esc(d.title)}"><span class="ftile${d.cut ? '' : ' scene'}"><img src="${esc(d.image)}" width="${d.w}" height="${d.h}" loading="lazy" alt="${esc(d.title)}">${more}</span></button>
+        <button class="fav" type="button" data-id="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? t('Убрать из сохранённого: ') : t('Сохранить: ')}${esc(d.title)}">${HEART}</button>
         <figcaption><b>${esc(d.code)}</b><span>${esc(d.styleTitle)}</span>${d.dims ? `<em>${esc(d.dims)}</em>` : ''}</figcaption>
       </figure>`;
     }).join('');
     const left = list.length - furnState.shown;
     $('#fMore').hidden = left <= 0;
-    $('#fMore').textContent = `Показать ещё ${Math.min(left, PAGE())} из ${left}`;
+    $('#fMore').textContent = t('Показать ещё {n} из {m}', { n: Math.min(left, PAGE()), m: left });
   }
 
   /* ---------------------------------------------------------------- запуск */
   async function init() {
+    translateDOM();
+    $$('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
     try {
       const res = await fetch('products.json');
       const data = await res.json();
-      state.cats = data.categories;
-      state.products = data.items;
+      state.cats = data.categories.map((c) => ({ ...c, title: t(c.title) }));
+      state.products = data.items.map((p) => ({ ...p, title: t(p.title), desc: t(p.desc), tag: p.tag ? t(p.tag) : p.tag }));
       state.products.forEach((p) => state.byId.set(p.id, p));
     } catch {
-      $('#grid').innerHTML = '<p class="empty">Не удалось загрузить каталог. Обновите страницу.</p>';
+      $('#grid').innerHTML = `<p class="empty">${t('Не удалось загрузить каталог. Обновите страницу.')}</p>`;
     }
     try {
       const dr = await fetch('doors.json');
@@ -1090,9 +1095,9 @@
       // сайт без сервера: нет кабинета и формы, вместо них кнопки связи
       document.documentElement.classList.add('static');
       $('#copyMsg').addEventListener('click', copyMessage);
-      $('.lead-copy h2').textContent = 'Напишите нам';
-      $('.lead-copy p:not(.eyebrow):not(.lead-acc)').textContent = 'Расскажите о проекте в удобном мессенджере. Сохранённые товары и расчёт добавим в сообщение.';
-      $('#drawerTitle').textContent = 'Сохранённое';
+      $('.lead-copy h2').textContent = t('Напишите нам');
+      $('.lead-copy p:not(.eyebrow):not(.lead-acc)').textContent = t('Расскажите о проекте в удобном мессенджере. Сохранённые товары и расчёт добавим в сообщение.');
+      $('#drawerTitle').textContent = t('Сохранённое');
     } else {
       try { applyMe(await api('/api/me')); } catch { /* сервер недоступен: сайт работает как гость */ }
     }
