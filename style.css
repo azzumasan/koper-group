@@ -215,7 +215,7 @@ p { margin: 0; }
 .bar-base span { font: 500 .74rem/1 var(--font-b); letter-spacing: .18em; text-transform: uppercase; }
 .bar-base b { font: 400 1.7rem/1 var(--font-d); }
 .bar-extra {
-  flex: 0 0 20%; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #fff;
+  flex: 0 0 33%; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #fff;
   background: repeating-linear-gradient(135deg, var(--rust) 0 10px, #873d27 10px 20px);
   transition: flex-basis .7s cubic-bezier(.5, 0, .2, 1), opacity .4s;
 }
