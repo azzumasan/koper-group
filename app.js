@@ -95,6 +95,42 @@
   const saveLocalFavs = () => store.set('koper_favs', [...state.favs]);
   const saveCfgs = () => store.set('koper_door_cfg', state.doorCfg);
   const cfgNote = (id) => (state.doorCfg[id] || {}).summary || '';
+
+  /* ---------------------------------------------------------------- вопрос по товару и подборка в мессенджер */
+  // как товар называется в сообщении: настроенный вариант целиком, иначе код, стиль и размер
+  function itemText(id) {
+    const p = state.byId.get(id);
+    if (!p) return '';
+    const n = cfgNote(id);
+    if (n) return n;
+    if (!p.code) return p.title;
+    const extra = [p.styleTitle, p.dims].filter(Boolean).join(', ');
+    return p.code + (extra ? ` (${extra})` : '');
+  }
+  const askMessage = (id) => t('Здравствуйте! Интересует товар с сайта KÖPIR GROUP: {item}. Подскажите, пожалуйста, детали и условия.', { item: itemText(id) });
+  // ссылка на подборку: открывается у получателя с готовым списком
+  function shareUrl(ids) {
+    const u = new URL(location.href);
+    return u.origin + u.pathname + '?fav=' + ids.map(encodeURIComponent).join(',') + (lang === 'kk' ? '&lang=kk' : '');
+  }
+  function shareMessage(ids) {
+    const list = ids.map((id, i) => `${i + 1}. ${itemText(id)}`).join('\n');
+    return t('Подборка товаров с сайта KÖPIR GROUP:') + '\n' + list + '\n\n' + t('Посмотреть: ') + shareUrl(ids);
+  }
+  async function copyText(text, okMsg) {
+    try { await navigator.clipboard.writeText(text); toast(okMsg); return true; }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { /* ничего */ }
+      ta.remove();
+      toast(ok ? okMsg : t('Не удалось скопировать. Выделите текст вручную.'));
+      return ok;
+    }
+  }
+  const telegramIsPhone = () => !!CFG.telegram && CFG.telegram.startsWith('+');
   // настройка двери из окна «Настроить дверь»: сохраняем вместе с подборкой
   function saveDoorCfg(id, cfg) {
     state.doorCfg[id] = cfg;
@@ -474,25 +510,85 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
+  function savedItemsHTML(ids, removable) {
+    return ids.map((id) => {
+      const p = state.byId.get(id);
+      const cat = state.cats.find((c) => c.id === p.cat);
+      return `<li class="saved-item${removable ? '' : ' no-x'}">
+        <div class="tile t${(p.tone || 0) % 4}">${p.image ? `<img class="${(p.coll === 'modern' || p.coll === 'furn') ? 'mod' : ''}" src="${esc(p.image)}" alt="">` : icon(p.icon)}</div>
+        <div><small>${esc(cat ? cat.title : (p.styleTitle || ''))}</small><h4>${esc(p.title)}</h4>${cfgNote(id) ? `<p class="saved-cfg">⚙ ${esc(cfgNote(id).replace(/^[^:]*:\s*/, ''))}</p>` : ''}</div>
+        ${removable ? `<button class="x" type="button" data-unsave="${esc(id)}" aria-label="${t('Убрать: ')}${esc(p.title)}">×</button>` : ''}
+      </li>`;
+    }).join('');
+  }
+
   function savedHTML() {
     const ids = [...state.favs].filter((id) => state.byId.has(id));
     if (!ids.length) {
       return `<div class="empty-box"><b>${t('Пока ничего не сохранено')}</b>${t('Нажмите сердечко на карточке товара, и он появится здесь.')}</div>
         <a class="btn btn-line btn-wide" href="#catalog" data-close>${t('Перейти в каталог')}</a>`;
     }
-    const list = ids.map((id) => {
-      const p = state.byId.get(id);
-      const cat = state.cats.find((c) => c.id === p.cat);
-      return `<li class="saved-item">
-        <div class="tile t${(p.tone || 0) % 4}">${p.image ? `<img class="${(p.coll === 'modern' || p.coll === 'furn') ? 'mod' : ''}" src="${esc(p.image)}" alt="">` : icon(p.icon)}</div>
-        <div><small>${esc(cat ? cat.title : (p.styleTitle || ''))}</small><h4>${esc(p.title)}</h4>${cfgNote(id) ? `<p class="saved-cfg">⚙ ${esc(cfgNote(id).replace(/^[^:]*:\s*/, ''))}</p>` : ''}</div>
-        <button class="x" type="button" data-unsave="${esc(id)}" aria-label="${t('Убрать: ')}${esc(p.title)}">×</button>
-      </li>`;
-    }).join('');
     const nudge = state.user ? '' : `<div class="nudge">${t('Подборка хранится только в этом браузере. Войдите в кабинет, чтобы она осталась с вами на любом устройстве.')}
       <br><button class="btn btn-sm btn-primary" type="button" data-tab-go="account">${t('Войти или создать кабинет')}</button></div>`;
-    return `<ul class="saved-list">${list}</ul>
+    return `<ul class="saved-list">${savedItemsHTML(ids, true)}</ul>
+      <div class="share-box">
+        <b>${t('Поделиться подборкой')}</b>
+        <div class="share-row">
+          <button class="btn btn-sm btn-line" type="button" data-share="wa">WhatsApp</button>
+          <button class="btn btn-sm btn-line" type="button" data-share="link">${t('Скопировать ссылку')}</button>
+          <button class="btn btn-sm btn-line" type="button" data-share="print">${t('Печать или PDF')}</button>
+        </div>
+      </div>
       <a class="btn btn-primary btn-wide" href="#lead" data-close>${t('Отправить подборку в заявку')}</a>${nudge}`;
+  }
+
+  // подборка, которую прислали по ссылке
+  function sharedHTML() {
+    const ids = (state.shared || []).filter((id) => state.byId.has(id));
+    if (!ids.length) return `<div class="empty-box"><b>${t('Подборка недоступна')}</b>${t('Возможно, товары убрали из каталога.')}</div>`;
+    return `<p class="shared-note">${t('Вам прислали подборку. Её можно сохранить к себе и обсудить с нами.')}</p>
+      <ul class="saved-list">${savedItemsHTML(ids, false)}</ul>
+      <button class="btn btn-primary btn-wide" type="button" data-share="adopt">${t('Сохранить подборку себе')}</button>
+      <button class="btn btn-line btn-wide" type="button" data-share="ask">${t('Спросить в WhatsApp')}</button>`;
+  }
+
+  // подборка для печати или сохранения в PDF: без цен, с контактами компании
+  function printSheet(ids) {
+    document.getElementById('printSheet')?.remove();
+    const rows = ids.map((id) => {
+      const p = state.byId.get(id);
+      const cat = state.cats.find((c) => c.id === p.cat);
+      const note = cfgNote(id) ? cfgNote(id).replace(/^[^:]*:\s*/, '') : '';
+      const meta = [p.code, p.styleTitle || (cat && cat.title), p.dims].filter(Boolean).join(' · ');
+      return `<li>${p.image ? `<img src="${esc(p.image)}" alt="">` : '<span class="ps-ph"></span>'}<div><b>${esc(p.title)}</b><small>${esc(meta)}</small>${note ? `<p>${esc(note)}</p>` : ''}</div></li>`;
+    }).join('');
+    const contacts = [CFG.phone, CFG.address && t(CFG.address), location.origin + location.pathname].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('');
+    const el = document.createElement('div');
+    el.id = 'printSheet';
+    el.innerHTML = `<h1>KÖPIR GROUP</h1><h2>${t('Подборка товаров')}</h2><ol>${rows}</ol><p class="ps-foot">${contacts}</p>`;
+    document.body.appendChild(el);
+    const imgs = [...el.querySelectorAll('img')];
+    const ready = Promise.all(imgs.map((i) => (i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; }))));
+    const done = () => { el.remove(); removeEventListener('afterprint', done); };
+    addEventListener('afterprint', done);
+    Promise.race([ready, new Promise((r) => setTimeout(r, 2500))]).then(() => print());
+  }
+
+  function shareAction(kind) {
+    const mine = [...state.favs].filter((id) => state.byId.has(id));
+    if (kind === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(shareMessage(mine)), '_blank', 'noopener');
+    else if (kind === 'link') copyText(shareUrl(mine), t('Ссылка на подборку скопирована.'));
+    else if (kind === 'print') printSheet(mine);
+    else if (kind === 'adopt') {
+      (state.shared || []).filter((id) => state.byId.has(id) && !state.favs.has(id)).forEach((id) => state.favs.add(id));
+      saveLocalFavs(); syncFavs();
+      state.tab = 'saved'; renderFavUI(); renderCatalog();
+      toast(t('Подборка сохранена.'));
+    } else if (kind === 'ask') {
+      const ids = (state.shared || []).filter((id) => state.byId.has(id));
+      const msg = t('Здравствуйте! Хочу обсудить подборку с сайта KÖPIR GROUP:') + '\n' + ids.map((id, i) => `${i + 1}. ${itemText(id)}`).join('\n');
+      window.open(`https://wa.me/${CFG.whatsapp || ''}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
   }
 
   function leadsHTML() {
@@ -543,11 +639,11 @@
   function renderDrawer(background) {
     $$('#drawerTabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === state.tab));
     $('#tabAccount').textContent = state.user ? t('Профиль') : t('Вход');
-    $('#drawerTitle').textContent = CFG.static ? t('Сохранённое') : state.user ? t('Здравствуйте, {name}', { name: state.user.name.split(' ')[0] }) : t('Личный кабинет');
+    $('#drawerTitle').textContent = state.tab === 'shared' ? t('Подборка для вас') : CFG.static ? t('Сохранённое') : state.user ? t('Здравствуйте, {name}', { name: state.user.name.split(' ')[0] }) : t('Личный кабинет');
     const body = $('#drawerBody');
     // фоновое обновление (например, из избранного) не должно стирать то, что человек печатает в форме
     if (background && state.tab === 'account' && !state.user && body.querySelector('#authForm') && body.contains(document.activeElement)) return;
-    body.innerHTML = state.tab === 'saved' ? savedHTML() : state.tab === 'leads' ? leadsHTML() : accountHTML();
+    body.innerHTML = state.tab === 'saved' ? savedHTML() : state.tab === 'shared' ? sharedHTML() : state.tab === 'leads' ? leadsHTML() : accountHTML();
     if (state.prefill && state.tab === 'account' && !state.user) {
       const n = $('#aName'), p = $('#aPhone');
       if (n && state.prefill.name) n.value = state.prefill.name;
@@ -756,6 +852,8 @@
       const t = e.target;
       const un = t.closest('[data-unsave]');
       if (un) return toggleFav(un.dataset.unsave);
+      const sh = t.closest('[data-share]');
+      if (sh) return shareAction(sh.dataset.share);
       const go = t.closest('[data-tab-go]');
       if (go) { state.tab = go.dataset.tabGo; return renderDrawer(); }
       if (t.closest('[data-close]')) return closeDrawer();
@@ -926,6 +1024,16 @@
     const b = $('#lbFav');
     b.setAttribute('aria-pressed', on);
     b.textContent = on ? t('Сохранено ✓') : t('Сохранить');
+    const row = $('#lbAskRow');
+    if (row) {
+      const msg = askMessage(d.id);
+      row.hidden = !(CFG.whatsapp || CFG.telegram);
+      $('#lbWa').hidden = !CFG.whatsapp;
+      $('#lbTg').hidden = !CFG.telegram;
+      if (CFG.whatsapp) $('#lbWa').href = `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}`;
+      // у номера телефона в Telegram текст в ссылку не вставить: копируем его по нажатию
+      if (CFG.telegram) $('#lbTg').href = telegramIsPhone() ? `https://t.me/${CFG.telegram}` : `https://t.me/${CFG.telegram}?text=${encodeURIComponent(msg)}`;
+    }
     const cb = $('#lbCfg');
     if (cb) {   // настраиваются двери и мягкая мебель
       cb.hidden = !cfgKind(d);
@@ -1079,6 +1187,10 @@
     $('#lbFav').classList.replace('btn-primary', 'btn-line-light');
     cfgBtn.addEventListener('click', openCfg);
     ['pointerenter', 'focus', 'touchstart'].forEach((ev) => cfgBtn.addEventListener(ev, () => { const d = doorState.list[doorState.lb]; if (d && cfgKind(d)) loadCfgAssets(cfgKind(d)).catch(() => {}); }, { passive: true }));
+    $('#lbTg').addEventListener('click', () => {
+      const d = doorState.list[doorState.lb];
+      if (d && telegramIsPhone()) copyText(askMessage(d.id), t('Текст вопроса скопирован. Вставьте его в чат Telegram.'));
+    });
     $('#lbAsk').addEventListener('click', () => {  // «Запросить цену»: добавляем модель в подборку и уходим к заявке
       const d = doorState.list[doorState.lb];
       if (d && !state.favs.has(d.id)) toggleFav(d.id);
@@ -1179,6 +1291,20 @@
     }
     renderUser();
     renderFavUI();
+    openSharedFromUrl();
+  }
+
+  // ?fav=id1,id2 : человеку прислали подборку, показываем её сразу
+  function openSharedFromUrl() {
+    const u = new URL(location.href);
+    const raw = u.searchParams.get('fav');
+    if (raw === null) return;
+    u.searchParams.delete('fav');
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    const ids = [...new Set(raw.split(',').map((x) => x.trim()).filter((x) => state.byId.has(x)))].slice(0, 60);
+    if (!ids.length) return;
+    state.shared = ids;
+    openDrawer('shared');
   }
 
   init();
