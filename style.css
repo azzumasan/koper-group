@@ -836,3 +836,7 @@ html[lang="kk"] { --font-d: "Forum", Georgia, serif; --font-b: "Golos Text", sys
   .logo-txt b { font-size: 1.05rem; letter-spacing: .05em; }
   .hdr-act > * { flex: none; }
 }
+
+/* настроенная дверь в списке сохранённого и кнопки просмотра */
+.saved-cfg { margin: 4px 0 0; font-size: .78rem; line-height: 1.35; color: var(--muted); }
+.lb-act { flex-wrap: wrap; }

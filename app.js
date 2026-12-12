@@ -10,7 +10,7 @@
 
   const state = {
     products: [], cats: [], byId: new Map(),
-    user: null, favs: new Set(), leads: [],
+    user: null, favs: new Set(), leads: [], doorCfg: {},
     cat: 'korpus', tab: 'saved', authMode: 'login', mode: 'usual',
     calcText: '',
   };
@@ -89,8 +89,18 @@
   function loadLocalFavs() {
     const ids = store.get('koper_favs');
     if (Array.isArray(ids)) ids.forEach((id) => state.byId.has(id) && state.favs.add(id));
+    const cfgs = store.get('koper_door_cfg');
+    if (cfgs && typeof cfgs === 'object') Object.keys(cfgs).forEach((id) => { if (state.favs.has(id)) state.doorCfg[id] = cfgs[id]; });
   }
   const saveLocalFavs = () => store.set('koper_favs', [...state.favs]);
+  const saveCfgs = () => store.set('koper_door_cfg', state.doorCfg);
+  const cfgNote = (id) => (state.doorCfg[id] || {}).summary || '';
+  // настройка двери из окна «Настроить дверь»: сохраняем вместе с подборкой
+  function saveDoorCfg(id, cfg) {
+    state.doorCfg[id] = cfg;
+    saveCfgs();
+    if (!state.favs.has(id)) toggleFav(id); else renderFavUI();
+  }
 
   let syncChain = Promise.resolve();
   function syncFavs() {
@@ -105,6 +115,7 @@
     if (!state.byId.has(id)) return;
     const on = !state.favs.has(id);
     on ? state.favs.add(id) : state.favs.delete(id);
+    if (!on && state.doorCfg[id]) { delete state.doorCfg[id]; saveCfgs(); }
     saveLocalFavs();
     syncFavs();
     if (btn) {
@@ -316,7 +327,7 @@
     } else {
       box.innerHTML = [...state.favs].map((id) => {
         const p = state.byId.get(id);
-        return p ? `<span class="lead-chip">${esc(p.title)}<button type="button" data-unsave="${esc(id)}" aria-label="${t('Убрать: ')}${esc(p.title)}">×</button></span>` : '';
+        return p ? `<span class="lead-chip"${cfgNote(id) ? ` title="${esc(cfgNote(id))}"` : ''}>${esc(p.title)}${cfgNote(id) ? ' ⚙' : ''}<button type="button" data-unsave="${esc(id)}" aria-label="${t('Убрать: ')}${esc(p.title)}">×</button></span>` : '';
       }).join('');
     }
     const acc = $('#leadAcc');
@@ -329,7 +340,8 @@
   /* ---------------------------------------------------------------- статический режим (без сервера) */
   // Текст сообщения собирается из сохранённых товаров, выбранного формата и расчёта
   function leadMessage() {
-    const titles = [...state.favs].map((id) => (state.byId.get(id) || {}).title).filter(Boolean);
+    // у настроенной двери вместо названия идёт её описание со всеми параметрами
+    const titles = [...state.favs].map((id) => cfgNote(id) || (state.byId.get(id) || {}).title).filter(Boolean);
     const lines = [t('Здравствуйте! Хочу обсудить комплектацию ремонта из Китая (сайт KÖPIR GROUP).')];
     const fmt = $('#fFormat').value;
     if (fmt && fmt !== 'unknown') lines.push(t('Формат: ') + FORMATS[fmt] + '.');
@@ -395,7 +407,8 @@
           city: f.city.value.trim(),
           area: f.area.value.trim().replace(',', '.'),
           format: f.format.value, budget: f.budget.value,
-          contact: f.contact.value, comment: f.comment.value.trim(),
+          contact: f.contact.value,
+          comment: [f.comment.value.trim(), ...[...state.favs].map(cfgNote)].filter(Boolean).join('\n').slice(0, 2000),
           items: [...state.favs], website: f.website.value,
         },
       });
@@ -472,7 +485,7 @@
       const cat = state.cats.find((c) => c.id === p.cat);
       return `<li class="saved-item">
         <div class="tile t${(p.tone || 0) % 4}">${p.image ? `<img class="${(p.coll === 'modern' || p.coll === 'furn') ? 'mod' : ''}" src="${esc(p.image)}" alt="">` : icon(p.icon)}</div>
-        <div><small>${esc(cat ? cat.title : (p.styleTitle || ''))}</small><h4>${esc(p.title)}</h4></div>
+        <div><small>${esc(cat ? cat.title : (p.styleTitle || ''))}</small><h4>${esc(p.title)}</h4>${cfgNote(id) ? `<p class="saved-cfg">⚙ ${esc(cfgNote(id).replace(/^[^:]*:\s*/, ''))}</p>` : ''}</div>
         <button class="x" type="button" data-unsave="${esc(id)}" aria-label="${t('Убрать: ')}${esc(p.title)}">×</button>
       </li>`;
     }).join('');
@@ -910,7 +923,44 @@
     const b = $('#lbFav');
     b.setAttribute('aria-pressed', on);
     b.textContent = on ? t('Сохранено ✓') : t('Сохранить');
+    const cb = $('#lbCfg');
+    if (cb) cb.hidden = d.cat !== 'door';   // настраиваются только двери
   }
+
+  /* окно «Настроить дверь» подгружается при первом открытии (doorcfg.js + doorcfg.css) */
+  let cfgAssets = null;
+  function loadCfgAssets() {
+    if (cfgAssets) return cfgAssets;
+    const load = (el) => new Promise((resolve, reject) => {
+      el.onload = resolve;
+      el.onerror = () => reject(new Error('doorcfg'));
+      document.head.appendChild(el);
+    });
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = 'doorcfg.css';
+    const js = document.createElement('script');
+    js.src = 'doorcfg.js';
+    // окно открывается, только когда загружены и стили, и скрипт: иначе схема считала бы размеры по недорисованной странице
+    cfgAssets = Promise.all([load(css), load(js)]).catch((e) => { cfgAssets = null; throw e; });
+    return cfgAssets;
+  }
+  async function openDoorCfg() {
+    const d = doorState.list[doorState.lb];
+    if (!d) return;
+    const b = $('#lbCfg');
+    b.disabled = true;
+    try { await loadCfgAssets(); window.KOPIR_DOORCFG.open(d); }
+    catch { toast(t('Не удалось открыть настройку. Проверьте связь и попробуйте ещё раз.')); }
+    b.disabled = false;
+  }
+  window.KOPIR_APP = {
+    t, esc, toast, closeLb,
+    colors: () => (state.modern ? state.modern.colors : []),
+    modernItems: () => (state.modern ? state.modern.items : []),
+    getCfg: (id) => state.doorCfg[id],
+    saveCfg: saveDoorCfg,
+    lbOpen: () => doorState.lb >= 0,
+  };
   function openLb(i) {
     doorState.lb = i;
     lbShot = 0;
@@ -1000,6 +1050,13 @@
     $('#lbPrev').addEventListener('click', () => stepLb(-1));
     $('#lbNext').addEventListener('click', () => stepLb(1));
     $('#lbFav').addEventListener('click', () => { const d = doorState.list[doorState.lb]; if (d) toggleFav(d.id); });
+    const cfgBtn = document.createElement('button');
+    cfgBtn.type = 'button'; cfgBtn.id = 'lbCfg'; cfgBtn.className = 'btn btn-sm btn-primary';
+    cfgBtn.textContent = t('Настроить дверь');
+    $('.lb-act').prepend(cfgBtn);
+    $('#lbFav').classList.replace('btn-primary', 'btn-line-light');
+    cfgBtn.addEventListener('click', openDoorCfg);
+    ['pointerenter', 'focus', 'touchstart'].forEach((ev) => cfgBtn.addEventListener(ev, () => loadCfgAssets().catch(() => {}), { once: true, passive: true }));
     $('#lbAsk').addEventListener('click', () => {  // «Запросить цену»: добавляем модель в подборку и уходим к заявке
       const d = doorState.list[doorState.lb];
       if (d && !state.favs.has(d.id)) toggleFav(d.id);
@@ -1016,7 +1073,7 @@
       else mf.classList.add('is-hidden');
     }, { passive: true });
     addEventListener('keydown', (e) => {
-      if (doorState.lb < 0) return;
+      if (doorState.lb < 0 || (window.KOPIR_DOORCFG && window.KOPIR_DOORCFG.isOpen())) return;
       if (e.key === 'Escape') closeLb();
       else if (e.key === 'ArrowLeft') stepLb(-1);
       else if (e.key === 'ArrowRight') stepLb(1);
