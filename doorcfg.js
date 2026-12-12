@@ -307,11 +307,7 @@
     if (act === 'ask') {
       persist(false);
       // к форме заявки уходим после того, как браузер вернул историю назад, иначе он собьёт прокрутку
-      return close(() => {
-        A.closeLb();
-        const lead = document.getElementById('lead');
-        if (lead) lead.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+      return close(A.toLead);
     }
     if (b.dataset.size) {
       if (b.dataset.size === 'custom') custom = true;

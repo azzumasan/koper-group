@@ -660,7 +660,8 @@
       closeCat();
       setTimeout(() => t.scrollIntoView({ behavior: 'auto', block: 'start' }), 90);
     }, true);
-    addEventListener('popstate', () => closeCat(true));
+    // назад из окна настройки возвращает на запись каталога: каталог при этом остаётся открытым
+    addEventListener('popstate', () => { if (!(history.state && history.state.cat)) closeCat(true); });
     const cat = $('#catalog'), up = $('#toTop');
     cat.addEventListener('scroll', () => { up.hidden = !(document.body.classList.contains('cat-open') && cat.scrollTop > 700); }, { passive: true });
     up.addEventListener('click', () => cat.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
@@ -924,37 +925,56 @@
     b.setAttribute('aria-pressed', on);
     b.textContent = on ? t('Сохранено ✓') : t('Сохранить');
     const cb = $('#lbCfg');
-    if (cb) cb.hidden = d.cat !== 'door';   // настраиваются только двери
+    if (cb) {   // настраиваются двери и мягкая мебель
+      cb.hidden = !cfgKind(d);
+      cb.textContent = t(CFG_LABEL[d.cat === 'door' ? 'door' : d.group] || 'Настроить дверь');
+    }
   }
 
-  /* окно «Настроить дверь» подгружается при первом открытии (doorcfg.js + doorcfg.css) */
-  let cfgAssets = null;
-  function loadCfgAssets() {
-    if (cfgAssets) return cfgAssets;
+  /* окна настройки подгружаются при первом открытии: дверь (doorcfg.js) и мягкая мебель (softcfg.js).
+     Оболочка окна и её стили общие, поэтому doorcfg.css нужен обоим */
+  const cfgKind = (d) => (d.cat === 'door' ? 'door' : d.cat === 'furn' && d.fcat === 'soft' ? 'soft' : '');
+  const CFG_LABEL = { door: 'Настроить дверь', sofa_leather: 'Настроить диван', sofa_fabric: 'Настроить диван', sofa_push: 'Настроить диван', armchair: 'Настроить кресло', bed: 'Настроить кровать', bed_min: 'Настроить кровать' };
+  const cfgAssets = {};
+  const cssLoaded = {};
+  function loadCfgAssets(kind) {
+    if (cfgAssets[kind]) return cfgAssets[kind];
     const load = (el) => new Promise((resolve, reject) => {
       el.onload = resolve;
-      el.onerror = () => reject(new Error('doorcfg'));
+      el.onerror = () => reject(new Error('cfg'));
       document.head.appendChild(el);
     });
-    const css = document.createElement('link');
-    css.rel = 'stylesheet'; css.href = 'doorcfg.css';
+    const css = (href) => cssLoaded[href] || (cssLoaded[href] = (() => {
+      const el = document.createElement('link');
+      el.rel = 'stylesheet'; el.href = href;
+      return load(el).catch((e) => { delete cssLoaded[href]; throw e; });
+    })());
     const js = document.createElement('script');
-    js.src = 'doorcfg.js';
+    js.src = kind === 'door' ? 'doorcfg.js' : 'softcfg.js';
+    const styles = kind === 'door' ? [css('doorcfg.css')] : [css('doorcfg.css'), css('softcfg.css')];
     // окно открывается, только когда загружены и стили, и скрипт: иначе схема считала бы размеры по недорисованной странице
-    cfgAssets = Promise.all([load(css), load(js)]).catch((e) => { cfgAssets = null; throw e; });
-    return cfgAssets;
+    cfgAssets[kind] = Promise.all([...styles, load(js)]).catch((e) => { delete cfgAssets[kind]; throw e; });
+    return cfgAssets[kind];
   }
-  async function openDoorCfg() {
+  async function openCfg() {
     const d = doorState.list[doorState.lb];
-    if (!d) return;
+    const kind = d && cfgKind(d);
+    if (!kind) return;
     const b = $('#lbCfg');
     b.disabled = true;
-    try { await loadCfgAssets(); window.KOPIR_DOORCFG.open(d); }
+    try { await loadCfgAssets(kind); (kind === 'door' ? window.KOPIR_DOORCFG : window.KOPIR_SOFTCFG).open(d); }
     catch { toast(t('Не удалось открыть настройку. Проверьте связь и попробуйте ещё раз.')); }
     b.disabled = false;
   }
+  const cfgOpen = () => !!((window.KOPIR_DOORCFG && window.KOPIR_DOORCFG.isOpen()) || (window.KOPIR_SOFTCFG && window.KOPIR_SOFTCFG.isOpen()));
+  // из окна настройки к форме заявки: закрываем просмотр и, на телефоне, каталог на весь экран
+  function toLead() {
+    closeLb();
+    const go = () => { const l = $('#lead'); if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    if (document.body.classList.contains('cat-open')) { closeCat(); setTimeout(go, 120); } else go();
+  }
   window.KOPIR_APP = {
-    t, esc, toast, closeLb,
+    t, esc, toast, closeLb, toLead,
     colors: () => (state.modern ? state.modern.colors : []),
     modernItems: () => (state.modern ? state.modern.items : []),
     getCfg: (id) => state.doorCfg[id],
@@ -1055,8 +1075,8 @@
     cfgBtn.textContent = t('Настроить дверь');
     $('.lb-act').prepend(cfgBtn);
     $('#lbFav').classList.replace('btn-primary', 'btn-line-light');
-    cfgBtn.addEventListener('click', openDoorCfg);
-    ['pointerenter', 'focus', 'touchstart'].forEach((ev) => cfgBtn.addEventListener(ev, () => loadCfgAssets().catch(() => {}), { once: true, passive: true }));
+    cfgBtn.addEventListener('click', openCfg);
+    ['pointerenter', 'focus', 'touchstart'].forEach((ev) => cfgBtn.addEventListener(ev, () => { const d = doorState.list[doorState.lb]; if (d && cfgKind(d)) loadCfgAssets(cfgKind(d)).catch(() => {}); }, { passive: true }));
     $('#lbAsk').addEventListener('click', () => {  // «Запросить цену»: добавляем модель в подборку и уходим к заявке
       const d = doorState.list[doorState.lb];
       if (d && !state.favs.has(d.id)) toggleFav(d.id);
@@ -1073,7 +1093,7 @@
       else mf.classList.add('is-hidden');
     }, { passive: true });
     addEventListener('keydown', (e) => {
-      if (doorState.lb < 0 || (window.KOPIR_DOORCFG && window.KOPIR_DOORCFG.isOpen())) return;
+      if (doorState.lb < 0 || cfgOpen()) return;
       if (e.key === 'Escape') closeLb();
       else if (e.key === 'ArrowLeft') stepLb(-1);
       else if (e.key === 'ArrowRight') stepLb(1);
