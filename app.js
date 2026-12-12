@@ -626,6 +626,8 @@
     if (CFG.phone) items.push(`<li><a href="tel:${esc(CFG.phone.replace(/[^\d+]/g, ''))}">${esc(CFG.phone)}</a></li>`);
     if (CFG.whatsapp) items.push(`<li><a href="https://wa.me/${esc(CFG.whatsapp)}" rel="noopener">WhatsApp</a></li>`);
     if (CFG.telegram) items.push(`<li><a href="https://t.me/${esc(CFG.telegram)}" rel="noopener">Telegram${CFG.telegram.startsWith('+') ? '' : ' @' + esc(CFG.telegram)}</a></li>`);
+    if (CFG.address) items.push(`<li class="addr">${esc(t(CFG.address))}</li>`);
+    if (CFG.map && /^https:\/\/2gis\.kz\//.test(CFG.map)) items.push(`<li><a href="${esc(CFG.map)}" target="_blank" rel="noopener">${t('Открыть в 2ГИС')}</a></li>`);
     if (CFG.instagram) items.push(`<li><a href="https://instagram.com/${esc(CFG.instagram)}" rel="noopener">Instagram @${esc(CFG.instagram)}</a></li>`);
     if (CFG.email) items.push(`<li><a href="mailto:${esc(CFG.email)}">${esc(CFG.email)}</a></li>`);
     const html = items.join('');

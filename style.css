@@ -376,6 +376,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 .contacts { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 8px; font-size: 1rem; }
 .contacts a { text-decoration: none; color: var(--ivory); border-bottom: 1px solid var(--line-l); }
 .contacts a:hover { border-color: var(--gold); }
+.contacts .addr { color: var(--muted-l); }
 .contacts:empty { display: none; }
 
 .lead-card { background: var(--ivory); color: var(--forest); border-radius: 26px; padding: clamp(24px, 3.2vw, 42px); }
