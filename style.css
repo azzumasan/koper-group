@@ -343,7 +343,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 
 /* ---------- миссия ---------- */
 .mission { position: relative; background: var(--forest); color: var(--ivory); padding: clamp(80px, 11vw, 150px) 0; overflow: hidden; }
-.mission-bg { position: absolute; inset: 0; background: url("img/bridge.jpg") center 70% / cover no-repeat; opacity: .26; filter: saturate(.8); }
+.mission-bg { position: absolute; inset: 0; background: url("img/bridge-wide.webp") center 70% / cover no-repeat; opacity: .26; filter: saturate(.8); }
 .mission-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--forest) 8%, rgba(12, 29, 23, .55) 60%, rgba(12, 29, 23, .85)); }
 .mission-in { position: relative; }
 .mission .big { max-width: 16ch; }

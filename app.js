@@ -1062,25 +1062,22 @@
 
   /* ---------------------------------------------------------------- запуск */
   async function init() {
+    // три файла каталога качаются одновременно, а не по очереди
+    const getJson = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json(); });
+    const pending = { products: getJson('products.json'), doors: getJson('doors.json'), furn: getJson('furniture.json') };
+    Object.values(pending).forEach((p) => p.catch(() => {}));
     translateDOM();
     $$('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
     try {
-      const res = await fetch('products.json');
-      const data = await res.json();
+      const data = await pending.products;
       state.cats = data.categories.map((c) => ({ ...c, title: t(c.title) }));
       state.products = data.items.map((p) => ({ ...p, title: t(p.title), desc: t(p.desc), tag: p.tag ? t(p.tag) : p.tag }));
       state.products.forEach((p) => state.byId.set(p.id, p));
     } catch {
       $('#grid').innerHTML = `<p class="empty">${t('Не удалось загрузить каталог. Обновите страницу.')}</p>`;
     }
-    try {
-      const dr = await fetch('doors.json');
-      if (dr.ok) loadDoors(await dr.json());
-    } catch { /* каталога дверей нет: раздел скрывается */ }
-    try {
-      const fr = await fetch('furniture.json');
-      if (fr.ok) loadFurn(await fr.json());
-    } catch { /* фото-каталога мебели нет: остаются обычные карточки */ }
+    try { loadDoors(await pending.doors); } catch { /* каталога дверей нет: раздел скрывается */ }
+    try { loadFurn(await pending.furn); } catch { /* фото-каталога мебели нет: остаются обычные карточки */ }
     renderHeroCats();
     loadLocalFavs();
     renderContacts();
